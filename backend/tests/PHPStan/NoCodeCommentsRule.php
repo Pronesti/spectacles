@@ -5,6 +5,7 @@ namespace Tests\PHPStan;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\FileNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\GenericTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\InvalidTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTextNode;
@@ -82,6 +83,9 @@ final class NoCodeCommentsRule implements Rule
                 continue;
             }
             if ($child->value instanceof InvalidTagValueNode) {
+                return true;
+            }
+            if ($child->value instanceof GenericTagValueNode && trim($child->value->value) !== '') {
                 return true;
             }
             if (property_exists($child->value, 'description') && is_string($child->value->description) && trim($child->value->description) !== '') {

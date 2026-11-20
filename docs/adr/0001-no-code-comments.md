@@ -12,7 +12,7 @@ Comments in this codebase fell into four groups: tautologies that repeated the c
 - Code carries no comments. Names, types and tests carry what the code does.
 - A non-obvious decision is recorded as an ADR in `docs/adr/`.
 - A known workaround is filed as a GitHub issue that describes the fix, not justified in place.
-- Exempt, because tools read them: type-only docblocks (`@var`, `@param`, `@return`, `@template`, `@property`, `@extends`, `@mixin` and similar, with no prose and no tag descriptions) and tool directives (`@phpstan-*`, `phpcs:`, `oxlint-*`, `eslint-*`, `@ts-*`, `/// <reference`, `#__PURE__`, `@vite-ignore`).
+- Exempt, because tools read them: type-only docblocks (`@var`, `@param`, `@return`, `@template`, `@property`, `@extends`, `@mixin` and similar, with no prose, no tag descriptions, and no free-text tags such as `@todo` or `@see`) and tool directives (`@phpstan-*`, `phpcs:`, `oxlint-*`, `eslint-*`, `@ts-*`, `/// <reference`, `#__PURE__`, `@vite-ignore`).
 
 ## Enforcement
 
@@ -23,6 +23,6 @@ Comments in this codebase fell into four groups: tautologies that repeated the c
 
 ## Consequences
 
-- Deleting the existing comments shed about 1,440 lines.
+- Deleting the existing 315 comments shed 1,359 lines of code (about 5% of the 26,700 scanned).
 - Reviewers see any new comment as a baseline change, which needs a reason.
 - Decision history now lives in one place and can be superseded explicitly.

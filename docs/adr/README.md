@@ -13,7 +13,7 @@ Add a record as `NNNN-short-title.md` with the next free number. When a decision
 | [0005](0005-setlistfm-tours-and-locators.md) | setlist.fm Tours are manual and performances travel as locators |
 | [0006](0006-filter-bound-pagination-cursors.md) | Pagination cursors are bound to the exact filters that issued them |
 | [0007](0007-concert-save-pending-catalog.md) | A concert save resolves pending catalog drafts in a fixed, lockable order |
-| [0008](0008-api-serialization-conventions.md) | API serialization conventions |
+| [0008](0008-api-serialization-conventions.md) | API serialization and client parsing conventions |
 | [0009](0009-frontend-focus-and-accessibility.md) | Frontend focus management and accessible naming |
 | [0010](0010-concert-draft-recovery.md) | Concert drafts are recovered from validated local snapshots |
 | [0011](0011-concert-creation-scope-and-catalog-search.md) | Concert creation scope and catalog search fallback |

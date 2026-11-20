@@ -63,10 +63,6 @@ return [
 
     'servers' => null,
 
-    /**
-     *    @see https://redocly.com/docs-legacy/api-reference-docs/specification-extensions/x-enum-descriptions
-     * - false - Case descriptions are ignored.
-     */
     'enum_cases_description_strategy' => 'description',
 
     'enum_cases_names_strategy' => false,

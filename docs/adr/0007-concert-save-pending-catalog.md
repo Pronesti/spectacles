@@ -10,6 +10,7 @@ One concert save can create Artists, Songs, Tours, a Venue and an Event that do 
 ## Decision
 
 - Records a save may create are sent as pending drafts keyed by client-chosen UUIDs, each with the provider proof that identifies it (`PendingCatalogData`). A null catalog id means "still to be created".
+- References into the draft maps are keyed by position or id: `lineup` maps a concert Artist position to a pending Artist key, `entries` maps a setlist entry id to its pending Song and Artist keys, and `tourChoices` maps a concert Tour position to a pending Tour key.
 - Draft maps are checked in a fixed order (artists, songs, tours). A key may be used by only one map, and every draft must be referenced by the lineup, the tour choices or a setlist entry.
 - Identities are resolved in a stable order (`PendingIdentityData`), so concurrent saves lock rows in the same order and cannot deadlock each other.
 - A confirmed Venue association can add a new explicit provider handle without changing the shared Venue's facts.
