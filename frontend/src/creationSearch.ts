@@ -38,11 +38,12 @@ export async function searchCreation(options: CreationSearch, query: string, sig
   const date = options.kind === 'events' && /^\d{4}-\d{2}-\d{2}$/.test(q) && !Number.isNaN(Date.parse(`${q}T00:00:00Z`)) && new Date(`${q}T00:00:00Z`).toISOString().slice(0, 10) === q ? q : undefined
   const empty: CreationResult = { items: [], messages: [], partial: false }
   if (signal.aborted || length > 0 && length < 3 || !options.catalog.enabled) return empty
+  const browsing = options.kind === 'tours' && !length && !!options.artist
   const artistScope = options.performance?.artistUuid ? { artist_uuid: options.performance.artistUuid } : options.performance?.artistMbid ? { artist_mbid: options.performance.artistMbid } : undefined
-  const local: CatalogPage<CatalogByKind[CreationKind]> = cursor && options.kind === 'events' ? { items: [], total: 0, page: 1, lastPage: 1 } : await options.catalog.client.search(options.kind, { ...options.filters, ...(date && artistScope ? { ...artistScope, year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)), day: Number(date.slice(8, 10)) } : { q }) }, length ? page : 1, signal, length ? 20 : 5)
+  const local: CatalogPage<CatalogByKind[CreationKind]> = cursor && options.kind === 'events' ? { items: [], total: 0, page: 1, lastPage: 1 } : await options.catalog.client.search(options.kind, { ...options.filters, ...(date && artistScope ? { ...artistScope, year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)), day: Number(date.slice(8, 10)) } : { q }) }, length ? page : 1, signal, length || browsing ? 20 : 5)
   if (signal.aborted) return empty
   const localResult = { ...empty, items: local.items.map(row => ({ type: 'local', kind: options.kind, row }) as CreationMatch), ...(length && page < local.lastPage ? { nextPage: page + 1 } : {}) }
-  if (!length || options.kind !== 'events' && local.total || options.kind === 'events' && page > 1 && !cursor) return localResult
+  if (!browsing && !length || length && options.kind !== 'events' && local.total || options.kind === 'events' && page > 1 && !cursor) return localResult
   const reads: Promise<CreationResult>[] = []
   if (!cursor && options.musicbrainz.enabled && (options.kind === 'artists' || options.kind === 'tours') && (options.kind !== 'tours' || options.artist)) {
     reads.push(options.musicbrainz.client.search(options.kind === 'artists' ? 'artist' : 'series', q, signal, options.filters).then(rows => ({ ...empty, items: rows.map(candidate => ({ type: 'musicbrainz', candidate })) })))
@@ -64,8 +65,16 @@ export async function searchCreation(options: CreationSearch, query: string, sig
       result.messages.push(error instanceof Error ? error.message : 'Online matches are unavailable. You can create manually.')
     }
   }
-  result.items = mergeCreationMatches(result.items)
+  result.items = browsing ? uniqueByName(mergeCreationMatches(result.items)) : mergeCreationMatches(result.items)
   return result
+}
+function uniqueByName(items: CreationMatch[]): CreationMatch[] {
+  const seen = new Set<string>()
+  return items.filter(item => { const name = comparableName(describeCreationMatch(item).label); if (seen.has(name)) return false; seen.add(name); return true })
+}
+export function filterBrowsedMatches(result: CreationResult, query: string): CreationResult {
+  const term = comparableName(query)
+  return { ...result, items: result.items.filter(item => comparableName(describeCreationMatch(item).label).includes(term)), nextPage: undefined, nextCursor: undefined }
 }
 export type EventCriteria = { date: string; artist?: ArtistScope; artistName: string; tourName?: string; venueCatalogId?: string; venueName?: string }
 export async function suggestEvents(options: Pick<CreationSearch, 'catalog' | 'providers'>, criteria: EventCriteria, signal: AbortSignal, today = todayKey()): Promise<CreationMatch[]> {

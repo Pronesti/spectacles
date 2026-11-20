@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {searchCreation,describeCreationMatch,mergeCreationMatches,suggestEvents,eventSuggestionView,describeSetlist} from '../src/creationSearch.ts'
+import {searchCreation,describeCreationMatch,mergeCreationMatches,suggestEvents,eventSuggestionView,describeSetlist,filterBrowsedMatches} from '../src/creationSearch.ts'
 import {creationStepError} from '../src/creationPolicy.ts'
 import {createWizard} from '../src/concertWizard.ts'
 import {performance,venue} from './provider-fixtures.mjs'
@@ -137,4 +137,15 @@ test('a concert already in the collection cannot continue past the Event step',(
  const s=createWizard();s.draft.artists=[{name:'Dillom',catalogId:null}];s.draft.concert.venueId='00000000-0000-4000-8000-000000000005';s.draft.eventId='00000000-0000-4000-8000-000000000007'
  assert.equal(creationStepError(s,'event'),null)
  assert.match(creationStepError(s,'event',new Set(['00000000-0000-4000-8000-000000000007'])),/already in your collection/)
+})
+test('opening the Tour search lists the Artist tours from every source once per name, and short input filters that list',async()=>{
+ const saved={id:'00000000-0000-4000-8000-000000000071',name:'Drama y luz'}
+ const {options,calls}=setup('tours',page([saved]));options.artist={artistMbid:performance.artist.ref.externalId};options.filters={artist_mbids:[performance.artist.ref.externalId],artist_uuids:[]}
+ options.musicbrainz.client.search=async(...args)=>{calls.push(['mb',...args.slice(0,2)]);return [{id:'00000000-0000-4000-8000-000000000072',kind:'series',label:'Amar es combatir',artistType:null,disambiguation:null,area:null,country:null,writers:[],selection:'mb-proof',local:null}]}
+ options.providers.client.tours=async(scope,q)=>{calls.push(['tours',q]);return {items:[{...performance.tour,ref:null,values:{name:'drama y luz'}},{...performance.tour,ref:null,values:{name:'Revolución de amor'},url:'https://www.setlist.fm/search?tour=2'}],partial:true,nextCursor:null}}
+ const listed=await searchCreation(options,'',signal())
+ assert.deepEqual(calls.map(c=>c[0]==='local'?['local',c.at(-1)]:c),[['local',20],['mb','series',''],['tours','']])
+ assert.deepEqual(listed.items.map(i=>describeCreationMatch(i).label),['Drama y luz','Amar es combatir','Revolución de amor'])
+ assert.deepEqual(filterBrowsedMatches(listed,'re').items.map(i=>describeCreationMatch(i).label),['Revolución de amor'])
+ calls.length=0;await searchCreation({...options,artist:undefined},'',signal());assert.deepEqual(calls.map(c=>c[0]),['local'])
 })

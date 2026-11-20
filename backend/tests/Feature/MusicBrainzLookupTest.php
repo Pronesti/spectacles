@@ -184,6 +184,9 @@ class MusicBrainzLookupTest extends TestCase
         $this->actingAs(User::factory()->create())->withHeader('Accept', 'application/json');
         $this->get('/api/v1/musicbrainz/tours?q=Eras')->assertOk()->assertJsonPath('meta.scope_available', false)->assertJsonCount(0, 'data');
         ProviderHttp::assertNothingSent();
+        $this->get('/api/v1/musicbrainz/tours?'.http_build_query(['q' => '', 'artist_mbids' => [$artist]]))->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $tour);
+        $this->get('/api/v1/musicbrainz/tours?'.http_build_query(['q' => 'Er', 'artist_mbids' => [$artist]]))->assertUnprocessable();
+        $this->get('/api/v1/musicbrainz/tours?'.http_build_query(['artist_mbids' => [$artist]]))->assertUnprocessable();
         $result = $this->get('/api/v1/musicbrainz/tours?'.http_build_query(['q' => 'Eras', 'artist_mbids' => [$artist]]))
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $tour);
         ProviderHttp::assertSent(fn (RecordedRequest $request): bool => str_contains($request->url(), '/ws/2/artist/'.$artist) && $request['inc'] === 'series-rels' && ! isset($request['query']));

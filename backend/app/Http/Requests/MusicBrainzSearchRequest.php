@@ -14,8 +14,8 @@ class MusicBrainzSearchRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->is('api/v1/musicbrainz/tours') && is_string($this->query('q'))) {
-            $this->merge(['q' => trim($this->query('q'))]);
+        if ($this->is('api/v1/musicbrainz/tours') && $this->query->has('q')) {
+            $this->merge(['q' => is_string($this->query('q')) ? trim($this->query('q')) : '']);
         }
     }
 
@@ -26,7 +26,7 @@ class MusicBrainzSearchRequest extends FormRequest
     {
         $rules = ['q' => ['required', 'string', 'min:2', 'max:200']];
         if ($this->is('api/v1/musicbrainz/tours')) {
-            $rules['q'] = ['required', 'string', 'min:3', 'max:200'];
+            $rules['q'] = ['present', 'string', 'min:3', 'max:200'];
             foreach (['artist_uuids', 'artist_mbids'] as $key) {
                 $rules[$key] = ['sometimes', 'array', 'max:100'];
                 $rules[$key.'.*'] = ['required', 'uuid'];
