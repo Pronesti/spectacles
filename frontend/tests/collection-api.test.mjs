@@ -71,3 +71,7 @@ test('expired source proofs expose bounded field guidance without replaying the 
  await assert.rejects(client.save({id}),e=>e.status===422 && e.message==='Performance: Select these provider details again or use manual creation. Tour: Select this Tour again.')
  assert.equal(saves,1)
 })
+test('a conflict explains why the concert was not saved', async () => {
+  const client = createCollectionClient('https://api.spectacles.test', async (url) => url.endsWith('csrf-cookie') ? new Response(null, { status: 204 }) : new Response(JSON.stringify({ message: 'This Event is already in your collection.' }), { status: 409 }), () => 'XSRF-TOKEN=fixture')
+  await assert.rejects(client.save({ id }), error => error.status === 409 && error.message === 'This Event is already in your collection. Nothing was saved.')
+})

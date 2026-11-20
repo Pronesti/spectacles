@@ -133,3 +133,8 @@ test('setlist.fm suggestions describe the setlist found for that day',()=>{
  assert.equal(describeSetlist(null),null)
  assert.equal(eventSuggestionView({type:'performance',candidate:{...performance,setlist:{songCount:0,openingSong:null,closingSong:null}}},{}).setlist,'No setlist posted yet')
 })
+test('a concert already in the collection cannot continue past the Event step',()=>{
+ const s=createWizard();s.draft.artists=[{name:'Dillom',catalogId:null}];s.draft.concert.venueId='00000000-0000-4000-8000-000000000005';s.draft.eventId='00000000-0000-4000-8000-000000000007'
+ assert.equal(creationStepError(s,'event'),null)
+ assert.match(creationStepError(s,'event',new Set(['00000000-0000-4000-8000-000000000007'])),/already in your collection/)
+})

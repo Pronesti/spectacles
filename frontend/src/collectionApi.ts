@@ -44,6 +44,12 @@ export function createCollectionClient(baseUrl: string, fetcher: typeof fetch = 
             }).join(' ')
           } catch {}
         }
+        if (response.status === 409) {
+          try {
+            const payload = await response.json()
+            if (typeof payload?.message === 'string' && payload.message.trim() && payload.message.length <= 500) detail = `${payload.message} Nothing was saved.`
+          } catch {}
+        }
         throw new CollectionError(response.status, detail || messages[response.status] || 'The collection service is unavailable. Your changes were not confirmed. Reload before retrying.')
       }
       const result = await response.json()

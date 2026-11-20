@@ -244,11 +244,11 @@ class SetlistFmApiDiscoveryTest extends TestCase
         $guest = '0383dadf-2a4e-4d10-a46a-e9e041da8eb3';
         $preview = $this->previewWithSets([
             ['song' => [['name' => 'Intro', 'tape' => true], ['name' => 'Twist and Shout', 'info' => 'acoustic'], ['name' => 'Roll Over Beethoven', 'cover' => ['mbid' => '7f8b8f3c-1d2b-4a5d-9e1a-2b3c4d5e6f70', 'name' => 'Chuck Berry']], ['name' => '']]],
-            ['encore' => 1, 'song' => [['name' => 'twist  and shout', 'with' => ['mbid' => $guest, 'name' => 'Queen']]]],
+            ['encore' => 1, 'song' => [['name' => 'twist  and shout', 'with' => ['mbid' => $guest, 'name' => 'Queen']], ['name' => 'Help!', 'with' => ['mbid' => $guest, 'name' => 'Queen']]]],
         ]);
         $entries = $this->arrayAt($preview, 'setlistEntries');
         expect(array_map(fn (mixed $entry): array => [$this->arrayAt($entry)['type'], $this->arrayAt($entry)['title'], $this->arrayAt($entry)['tape']], $entries))->toBe([
-            ['song', 'Intro', true], ['song', 'Twist and Shout (acoustic)', false], ['song', 'Roll Over Beethoven', false], ['song', 'Unknown song', false], ['note', 'Encore', false], ['song', 'twist  and shout', false],
+            ['song', 'Intro', true], ['song', 'Twist and Shout (acoustic)', false], ['song', 'Roll Over Beethoven', false], ['song', 'Unknown song', false], ['note', 'Encore', false], ['song', 'Twist and Shout', false], ['song', 'Help!', false],
         ])
             ->and($this->arrayAt($entries, '1.song')['title'])->toBe('Twist and Shout')
             ->and($this->arrayAt($entries, '1.song')['disambiguation'])->toBe('The Beatles')
@@ -256,7 +256,9 @@ class SetlistFmApiDiscoveryTest extends TestCase
             ->and($this->arrayAt($entries, '3')['song'])->toBeNull()
             ->and($this->arrayAt($entries, '5.song')['selection'])->toBe($this->arrayAt($entries, '1.song')['selection'])
             ->and($this->arrayAt($entries, '5.performer')['name'])->toBe('Queen')
-            ->and($this->arrayAt($entries, '5.performer')['mbid'])->toBe($guest);
+            ->and($this->arrayAt($entries, '5.performer')['mbid'])->toBe($guest)
+            ->and($this->arrayAt($entries, '5.song')['title'])->toBe('Twist and Shout')
+            ->and($this->arrayAt($entries, '6.performer')['selection'])->toBe($this->arrayAt($entries, '5.performer')['selection']);
         ProviderHttp::assertSentCount(2);
     }
 

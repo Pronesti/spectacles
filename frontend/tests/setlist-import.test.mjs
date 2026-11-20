@@ -79,3 +79,11 @@ test('a saved Event setlist is read from its setlist.fm endpoint', async () => {
   const rows = await client.eventSetlist('00000000-0000-4000-8000-000000000007')
   assert.match(requested, /\/providers\/setlistfm\/events\/00000000-0000-4000-8000-000000000007\/setlist$/); assert.equal(rows.length, 5)
 })
+test('a setlist that repeats a guest or a song under another spelling still saves with one draft each', () => {
+  const guestRow = (title, selection) => song(title, 'proof-oye', { performer: { name: 'Carlos Santana', mbid: guest, selection, localId: null } })
+  const rows = importedSetlistRows([guestRow('Oye mi amor', 'guest-proof-a'), { ...guestRow('oye  mi amor', 'guest-proof-b'), song: { title: 'oye  mi amor', disambiguation: 'Maná', selection: 'proof-oye', localId: null } }])
+  assert.equal(rows[1].title, 'Oye mi amor'); assert.equal(rows[1].performerDraft, rows[0].performerDraft)
+  const state = offerSetlist(createWizard(), rows); state.draft.concert.title = 'Maná live'; state.draft.precision = 'unknown'
+  const body = finishWizard(state)
+  assert.equal(Object.keys(body.pendingCatalog.songs).length, 1); assert.equal(Object.keys(body.pendingCatalog.artists).length, 1)
+})

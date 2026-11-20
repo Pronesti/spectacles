@@ -28,7 +28,7 @@ import { createLatestRead } from '../catalogApi'
 function dateFieldValue(value: string) {
   try { return value ? parseDate(value) : null } catch { return null }
 }
-export function WizardEventStep({ state, onChange: commit, onEditingChange, catalog, musicbrainz, providers, venues, continueAction }: WizardStepProps) {
+export function WizardEventStep({ state, onChange: commit, onEditingChange, catalog, musicbrainz, providers, venues, continueAction, attendedEventIds }: WizardStepProps) {
   const latestState = useRef(state)
   useLayoutEffect(() => { latestState.current = state }, [state])
   const onChange = (next: WizardState) => commit(withAttendanceDefaults(latestState.current, next))
@@ -115,7 +115,7 @@ export function WizardEventStep({ state, onChange: commit, onEditingChange, cata
     </InteractionFieldset>
     {placeBusy && <p role="status">Loading Venue details…</p>}{placeError && <p role="alert">{placeError}</p>}
     {recoveredEditor && <VenueDraftFields onConfirm={confirmVenue} onCancel={() => { setVenueEditor(null); setChangingVenue(false) }} />}
-    {artistName && <EventSuggestions disabled={reviewing} pendingKey={pickLoading && (localPick || performancePick) ? pickedKey : undefined} catalog={catalog} providers={providers} criteria={{ date: exactDate, artist, artistName, ...(draft.tours.length === 1 ? { tourName: draft.tours[0].name } : {}), ...(currentVenue?.catalogId ? { venueCatalogId: currentVenue.catalogId } : {}), ...(selectedVenueName ? { venueName: selectedVenueName } : {}) }} onPick={selectEvent} />}
+    {artistName && <EventSuggestions attendedEventIds={attendedEventIds} disabled={reviewing} pendingKey={pickLoading && (localPick || performancePick) ? pickedKey : undefined} catalog={catalog} providers={providers} criteria={{ date: exactDate, artist, artistName, ...(draft.tours.length === 1 ? { tourName: draft.tours[0].name } : {}), ...(currentVenue?.catalogId ? { venueCatalogId: currentVenue.catalogId } : {}), ...(selectedVenueName ? { venueName: selectedVenueName } : {}) }} onPick={selectEvent} />}
     </>}
     <EventCatalogPicker applyOnSelect hideSearch requestedId={localPick} onDismiss={() => setLocalPick(undefined)} quietLoading={!!localPick} onLoadingChange={setPickLoading} recoverDraft musicbrainz={musicbrainz} catalog={catalog} onEditingChange={setLocalEditing} onUse={event => { onChange(adoptWizardEvent(latestState.current, event, venues)); setLocalPick(undefined) }} />
     <PerformancePicker applyOnSelect previewOnly initialSummary={performancePick} onDismiss={() => setPerformancePick(undefined)} quietLoading={!!performancePick} onLoadingChange={setPickLoading} providers={providers} filters={performance} query="" onApply={preview => { onChange(applyPerformance(latestState.current, preview, venues)); setPerformancePick(undefined) }} onApplyManual={manual => { onChange(applyManualPerformance(latestState.current, manual)); setPerformancePick(undefined) }} onEditingChange={setPerformanceEditing} />

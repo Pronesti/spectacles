@@ -86,16 +86,26 @@ export function selectManualWizardEvent(state: WizardState, name: string): Wizar
 }
 export function showsSong(display: string, title: string) { return display === title || display.startsWith(`${title} (`) && display.endsWith(')') }
 export function importedSetlistRows(entries: SetlistImportEntry[]): WizardEntry[] {
-  const songKeys = new Map<string, string>(), performerKeys = new Map<string, string>()
+  const songDrafts = new Map<string, NonNullable<WizardEntry['songDraft']>>(), performerDrafts = new Map<string, NonNullable<WizardEntry['performerDraft']>>()
   return entries.map(entry => {
     const row: WizardEntry = { id: crypto.randomUUID(), type: entry.type, title: entry.title, artist: '', tape: entry.tape }
     const song = entry.song, performer = entry.performer
     if (song?.localId) row.songCatalogId = song.localId
-    else if (song) row.songDraft = { key: songKeys.get(song.selection) ?? songKeys.set(song.selection, crypto.randomUUID()).get(song.selection)!, input: { title: song.title, disambiguation: song.disambiguation, selection: song.selection } }
+    else if (song) {
+      const draft = songDrafts.get(song.selection) ?? { key: crypto.randomUUID(), input: { title: song.title, disambiguation: song.disambiguation, selection: song.selection } }
+      songDrafts.set(song.selection, draft)
+      row.songDraft = draft
+      if (!showsSong(row.title, draft.input.title)) row.title = draft.input.title
+    }
     if (performer) {
       row.artist = performer.name
       if (performer.localId) row.artistCatalogId = performer.localId
-      else if (performer.mbid && performer.selection) row.performerDraft = { key: performerKeys.get(performer.mbid) ?? performerKeys.set(performer.mbid, crypto.randomUUID()).get(performer.mbid)!, mbid: performer.mbid, input: { name: performer.name, type: null, disambiguation: null, selection: performer.selection } }
+      else if (performer.mbid && performer.selection) {
+        const draft = performerDrafts.get(performer.mbid) ?? { key: crypto.randomUUID(), mbid: performer.mbid, input: { name: performer.name, type: null, disambiguation: null, selection: performer.selection } }
+        performerDrafts.set(performer.mbid, draft)
+        row.performerDraft = draft
+        row.artist = draft.input.name
+      }
     }
     return row
   })

@@ -182,3 +182,5 @@
 .setlist-add { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .setlist-add .button { display: inline-flex; align-items: center; gap: 6px; }
 @media (hover: none) { .setlist-sheet-actions { opacity: 1; } }
+.attended-chip { background: var(--ink); box-shadow: none; color: var(--paper, #fff); }
+.event-suggestions .event-suggestion[data-attended] { cursor: default; opacity: .62; }

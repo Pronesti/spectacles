@@ -88,7 +88,7 @@ export async function suggestEvents(options: Pick<CreationSearch, 'catalog' | 'p
   })
   return mergeCreationMatches(items)
 }
-export type EventSuggestionView = { key: string; title: string; date: EventDate; venue: string; city: string; source: string; sameVenue: boolean; setlist: string | null }
+export type EventSuggestionView = { key: string; eventId: string | null; title: string; date: EventDate; venue: string; city: string; source: string; sameVenue: boolean; setlist: string | null }
 export function describeSetlist(setlist: SetlistOverview | null | undefined): string | null {
   if (!setlist) return null
   if (!setlist.songCount) return 'No setlist posted yet'
@@ -102,8 +102,8 @@ export function eventSuggestionView(match: CreationMatch, criteria: Pick<EventCr
   const sameName = (venue: string) => !!criteria.venueName && !!venue && comparableName(venue) === comparableName(criteria.venueName)
   if (match.type === 'local' && match.kind === 'events') {
     const venue = match.row.venue
-    return { key, title: match.row.title, date: match.row.date, venue: venue?.name ?? '', city: venue?.city ?? '', source: 'In your catalog', sameVenue: !!venue && (venue.id === criteria.venueCatalogId || sameName(venue.name)), setlist: null }
+    return { key, eventId: match.row.id, title: match.row.title, date: match.row.date, venue: venue?.name ?? '', city: venue?.city ?? '', source: 'In your catalog', sameVenue: !!venue && (venue.id === criteria.venueCatalogId || sameName(venue.name)), setlist: null }
   }
-  if (match.type === 'performance') { const c = match.candidate; return { key, title: c.artistName, date: c.date, venue: c.venueName, city: c.city, source: 'setlist.fm', sameVenue: sameName(c.venueName), setlist: describeSetlist(c.setlist) } }
+  if (match.type === 'performance') { const c = match.candidate; return { key, eventId: c.localEventId, title: c.artistName, date: c.date, venue: c.venueName, city: c.city, source: 'setlist.fm', sameVenue: sameName(c.venueName), setlist: describeSetlist(c.setlist) } }
   throw new Error('Only Events can be suggested.')
 }

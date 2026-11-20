@@ -233,6 +233,8 @@ class SetlistFmDiscovery
         $entries = [];
         $section = null;
         $issued = [];
+        $titles = [];
+        $guests = [];
         foreach ($songs as $song) {
             $heading = $song->encore ? ($song->setName ?? 'Encore') : $song->setName;
             if ($heading !== null && $heading !== $section) {
@@ -246,17 +248,18 @@ class SetlistFmDiscovery
             }
             $key = SetlistFmSongIdentity::key($song->originalArtistMbid, $song->originalArtistName, $song->title);
             $issued[$key] ??= $this->proofs->issue('song', new ProviderRefInputData('setlist_fm', 'song', $key));
+            $title = $titles[$key] ??= $song->title;
             $localSong = SongProviderId::query()->where(['provider' => 'setlist_fm', 'resource_type' => 'song', 'provider_resource_id' => $key])->first()?->song;
             $performer = null;
             if ($song->guestName !== null) {
                 $localGuest = $song->guestMbid === null ? null : ArtistProviderId::query()->where(['provider' => 'musicbrainz', 'resource_type' => 'artist', 'provider_resource_id' => $song->guestMbid])->first()?->artist;
-                $performer = new SetlistImportPerformerData($localGuest->name ?? $song->guestName, $song->guestMbid, $song->guestMbid === null ? null : app(MusicBrainzSelection::class)->issue('artist', $song->guestMbid), $localGuest?->external_id);
+                $performer = new SetlistImportPerformerData($localGuest->name ?? $song->guestName, $song->guestMbid, $song->guestMbid === null ? null : ($guests[$song->guestMbid] ??= app(MusicBrainzSelection::class)->issue('artist', $song->guestMbid)), $localGuest?->external_id);
             }
             $entries[] = new SetlistImportEntryData(
                 type: 'song',
-                title: $song->info === null ? $song->title : mb_substr($song->title.' ('.$song->info.')', 0, 2000),
+                title: $song->info === null ? $title : mb_substr($title.' ('.$song->info.')', 0, 2000),
                 tape: $song->tape,
-                song: new SetlistImportSongData($song->title, $localSong === null ? ($song->originalArtistName === '' ? null : $song->originalArtistName) : $localSong->disambiguation, $issued[$key], $localSong?->external_id),
+                song: new SetlistImportSongData($title, $localSong === null ? ($song->originalArtistName === '' ? null : $song->originalArtistName) : $localSong->disambiguation, $issued[$key], $localSong?->external_id),
                 performer: $performer,
             );
         }
