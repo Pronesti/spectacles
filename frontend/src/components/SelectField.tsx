@@ -5,8 +5,8 @@ import { Icon } from './Icon'
 import '../select.css'
 
 type Option = { id: string; label: string }
-export function SelectField({ id, label, hiddenLabel = false, className, options, value, onChange, isDisabled = false, error, description }: {
-  id?: string; label: string; hiddenLabel?: boolean; className: string; options: Option[]; value: string; onChange: (value: string) => void; isDisabled?: boolean; error?: string; description?: string
+export function SelectField({ id, label, hiddenLabel = false, className, options, value, onChange, isDisabled = false, error, description, hint }: {
+  id?: string; label: string; hiddenLabel?: boolean; className: string; options: Option[]; value: string; onChange: (value: string) => void; isDisabled?: boolean; error?: string; description?: string; hint?: string
 }) {
   const inheritedDisabled = useContext(InteractionDisabledContext)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -19,7 +19,7 @@ export function SelectField({ id, label, hiddenLabel = false, className, options
       if (value) setPortal(trigger.current?.closest('dialog') ?? undefined)
       setOpen(value)
     }}>
-    <Label className={hiddenLabel ? 'sr-only' : undefined}>{label}</Label>
+    {hint && !hiddenLabel ? <span className="field-label-row"><Label>{label}</Label><Text elementType="small" slot="description" className="field-hint">{hint}</Text></span> : <Label className={hiddenLabel ? 'sr-only' : undefined}>{label}</Label>}
     <Button ref={trigger} type="button" className="select-trigger" render={props => <button {...props} aria-invalid={Boolean(error)} />}><SelectValue className="select-value">{({ selectedText }) => selectedText}</SelectValue><Icon name="down" size={14} /></Button>
     {error && <FieldError elementType="small" className="field-error">{error}</FieldError>}
     {description && <Text elementType="small" slot="description">{description}</Text>}

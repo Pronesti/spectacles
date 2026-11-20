@@ -5,7 +5,6 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AccountApiError, accountErrorMessage, profileChanges, profileErrors } from '../accountApi'
 import type { AccountErrors, AccountUser, ProfileDraft, ProfilePatch } from '../accountApi'
-import { Avatar } from './Avatar'
 import { Icon } from './Icon'
 import { LocationFields } from './LocationFields'
 import type { CatalogProvidersAccess } from '../catalogProvidersApi'
@@ -46,13 +45,12 @@ export function ProfileView({ user, counts, busy, onSave, onCancel, providers, v
   }
   const legacyLocale = user.locale !== null && user.locale !== 'en' ? user.locale : null
   return <div className="profile-layout"><Form className="profile-form" validationBehavior="aria" onSubmit={submit} aria-busy={busy}>
-    <section className="profile-identity" aria-label="Account identity"><Avatar name={user.name} large /><div className="profile-identity-copy"><strong>{user.name}</strong><span>{user.email}</span><small>Account profile</small></div></section>
     {message && <p className="account-error" role="alert" tabIndex={-1}>{message}</p>}
     <fieldset className="account-fields" disabled={busy}><legend className="sr-only">Edit account profile</legend>
       <div className="profile-fields"><div className="profile-field-row">
         <AccountTextField id="profile-name" label="Display name" autoComplete="name" maxLength={80} value={draft.name} onChange={value => change('name', value)} error={errors.name} />
-        <AccountTextField id="profile-email" label="Email" type="email" autoComplete="email" maxLength={254} value={draft.email} onChange={value => change('email', value)} error={errors.email} description="Changes take effect immediately. Use the new email next time you sign in." />
-      </div><SelectField id="profile-locale" label="Preferred language" className="account-field" value={draft.locale === null ? 'default' : `locale:${draft.locale}`} onChange={value => change('locale', value === 'default' ? null : value.slice('locale:'.length))} isDisabled={busy} error={errors.locale} description="Saves your preference. The current interface is in English." options={[
+        <AccountTextField id="profile-email" label="Email" type="email" autoComplete="email" maxLength={254} value={draft.email} onChange={value => change('email', value)} error={errors.email} hint="Sign in with the new email next time" />
+      </div><SelectField id="profile-locale" label="Preferred language" className="account-field" value={draft.locale === null ? 'default' : `locale:${draft.locale}`} onChange={value => change('locale', value === 'default' ? null : value.slice('locale:'.length))} isDisabled={busy} error={errors.locale} hint="The interface is in English for now" options={[
         { id: 'default', label: 'Application default' }, { id: 'locale:en', label: 'English' },
         ...(legacyLocale ? [{ id: `locale:${legacyLocale}`, label: `${legacyLocale} (current saved preference)` }] : []),
       ]} /><fieldset className="profile-location"><legend>Where you usually go to concerts</legend><p className="hint">New concerts start with this location, so nearby shows are suggested first.</p>

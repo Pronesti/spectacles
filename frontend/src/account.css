@@ -121,12 +121,6 @@
 .registration .auth-footer { display: none; }
 .profile-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(245px, 1fr); gap: 32px; margin-top: 7px; }
 .profile-form { min-width: 0; }
-.profile-identity { display: flex; align-items: center; gap: 21px; padding: 7px 0 32px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.profile-identity-copy { display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-width: 160px; }
-.profile-identity-copy > strong { font-size: 18px; font-weight: 650; line-height: 1.4; letter-spacing: -.4px; overflow-wrap: anywhere; max-width: 100%; }
-.profile-identity-copy > span { font-size: 11px; color: var(--muted); margin-top: 5px; overflow-wrap: anywhere; max-width: 100%; }
-.profile-identity-copy .button { margin-top: 14px; min-height: 36px; font-size: 10px; }
-.profile-identity-copy > small { margin-top: 8px; color: #9ca58c; font-size: 9px; line-height: 1.5; }
 .avatar-color-picker { border-left: 1px solid var(--line); padding-left: 22px; }
 .avatar-color-picker > span { display: block; font-size: 10px; color: var(--muted); }
 .avatar-color-picker > div { display: flex; gap: 7px; margin-top: 11px; }
@@ -134,18 +128,18 @@
 .color-swatch.selected { box-shadow: 0 0 0 1px #8c9778; }
 .color-swatch:hover { box-shadow: 0 0 0 1px #717f59; }
 .avatar-color-picker > .text-button { margin-top: 10px; color: var(--muted); font-size: 10px; }
-.profile-fields { display: grid; gap: 24px; padding-top: 29px; }
+.profile-fields { display: grid; gap: 20px; }
 .profile-field-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 23px; }
 .profile-fields .account-field > textarea { min-height: 109px; }
 .bio-caption { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; font-size: 10px; color: #929c82; font-weight: 400; }
 .bio-caption > span:last-child { white-space: nowrap; }
 .profile-photo-error { padding-top: 16px; }
-.profile-local-note { display: flex; align-items: flex-start; gap: 9px; margin: 25px 0; font-size: 10px; color: #929d83; line-height: 1.7; }
+.profile-local-note { display: flex; align-items: flex-start; gap: 9px; margin: 0; font-size: 10px; color: #929d83; line-height: 1.7; }
 .profile-local-note svg { margin-top: 1px; flex-shrink: 0; }
-.profile-form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 36px; }
+.profile-form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
 .profile-form-actions .button { min-width: 100px; }
 .profile-form-actions .button.primary { gap: 25px; }
-.profile-story { align-self: start; background: var(--lavender); border-radius: 12px; padding: 29px; position: relative; min-height: 700px; margin-top: -135px; }
+.profile-story { align-self: stretch; background: var(--lavender); border-radius: 12px; padding: 29px; position: relative; margin-top: -135px; }
 .profile-story > svg { position: absolute; right: 26px; top: 28px; color: #685578; }
 .profile-story > .eyebrow { color: #8a789d; font-size: 8px; letter-spacing: 1.7px; margin: 8px 0 25px; }
 .profile-story h2 { font-size: clamp(30px, 3vw, 43px); letter-spacing: -1.5px; line-height: 1.08; font-weight: 650; }
@@ -163,8 +157,7 @@
   .auth-form-wrap { padding-top: 80px; }
   .auth-form .account-field { font-size: 14px; }
   .auth-photo-copy { left: 50px; bottom: 65px; }
-  .profile-identity { flex-wrap: nowrap; }
-  .profile-story { min-height: 760px; padding: 35px; margin-top: -145px; }
+  .profile-story { padding: 35px; margin-top: -145px; }
   .profile-story h2 { font-size: 47px; }
   .profile-story-stats strong { font-size: 53px; }
 }
@@ -176,7 +169,6 @@
   .profile-story { padding: 25px; }
   .profile-story-stats > div { gap: 15px; }
   .profile-story-stats strong { min-width: 45px; font-size: 40px; }
-  .profile-identity { gap: 16px; }
   .avatar-color-picker { border-left: 0; padding-left: 0; display: flex; align-items: center; gap: 14px; width: 100%; }
   .avatar-color-picker > div, .avatar-color-picker > .text-button { margin-top: 0; }
   .avatar-color-picker > .text-button { margin-left: auto; }
@@ -245,25 +237,19 @@
   .registration .auth-form { gap: 17px; margin-top: 27px; }
   .registration-explore { padding-top: 15px; margin-top: 19px; }
   .profile-layout { gap: 28px; }
-  .profile-identity { padding-top: 0; padding-bottom: 25px; gap: 18px; }
   .account-avatar.large { width: 75px; height: 75px; font-size: 34px; }
-  .profile-identity-copy { min-width: 160px; }
-  .profile-identity-copy > strong { font-size: 19px; }
-  .profile-identity-copy > span { font-size: 11px; }
-  .profile-identity-copy .button { min-height: 38px; font-size: 11px; }
-  .profile-identity-copy > small { font-size: 9px; }
   .avatar-color-picker { margin-top: 8px; gap: 12px; }
   .color-swatch { width: 29px; height: 29px; }
   .avatar-color-picker > span { font-size: 10px; }
   .avatar-color-picker > div { gap: 4px; }
   .avatar-color-picker > .text-button { font-size: 10px; }
-  .profile-fields { padding-top: 25px; gap: 23px; }
+  .profile-fields { gap: 18px; }
   .profile-field-row { grid-template-columns: minmax(0, 1fr); gap: 23px; }
   .account-field { font-size: 12px; }
   .profile-fields .account-field > textarea { min-height: 110px; }
   .bio-caption { font-size: 9px; }
-  .profile-local-note { font-size: 10px; margin: 21px 0; }
-  .profile-form-actions { margin-top: 25px; gap: 10px; }
+  .profile-local-note { font-size: 10px; margin: 0; }
+  .profile-form-actions { margin-top: 4px; gap: 10px; }
   .profile-form-actions .button { font-size: 12px; min-width: 95px; }
   .profile-story { padding: 25px; }
   .profile-story h2 { font-size: 29px; }
@@ -281,6 +267,8 @@
 .account-field > select { width: 100%; min-height: 46px; padding: 12px 14px; border: 1px solid #d3d9c9; border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; }
 .account-field > select[aria-invalid="true"] { border-color: #b87962; }
 .account-field > select:focus-visible { outline: 2px solid #8ba84e; outline-offset: 2px; }
+.field-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+.field-label-row > .field-hint { color: var(--muted); font-size: 10px; line-height: 1.5; text-align: right; }
 .account-field > small:not(.field-error) { color: var(--muted); line-height: 1.6; }
 .password-visibility { width: 44px; height: 44px; }
 .account-error { color: #a25d45; font-size: 13px; line-height: 1.6; margin: 12px 0; overflow-wrap: anywhere; }
