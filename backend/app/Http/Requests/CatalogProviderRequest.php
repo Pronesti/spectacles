@@ -27,6 +27,9 @@ class CatalogProviderRequest extends FormRequest
         if ($this->is('api/v1/providers/setlistfm/venues/*')) {
             return ['venueUrl' => ['sometimes', 'string', 'max:2048']];
         }
+        if ($this->is('api/v1/providers/setlistfm/cities')) {
+            return ['name' => ['required', 'string', 'min:3', 'max:100'], 'countryCode' => ['sometimes', 'regex:/^[A-Z]{2}$/D'], 'stateCode' => ['sometimes', 'regex:/^[A-Za-z0-9]{1,10}$/D'], 'state' => ['sometimes', 'string', 'max:255']];
+        }
         if ($this->route('mbid') !== null || $this->route('uuid') !== null) {
             return [];
         }
@@ -36,7 +39,7 @@ class CatalogProviderRequest extends FormRequest
         $tour = $this->is('api/v1/providers/setlistfm/tours');
         $rules = ['q' => ['sometimes', 'nullable', 'string', 'max:200'], 'artistUuid' => ['sometimes', 'uuid', 'prohibits:artistMbid'], 'artistMbid' => ['sometimes', 'uuid', 'prohibits:artistUuid'], 'cursor' => ['sometimes', 'string', 'max:8192']];
         if (! $tour) {
-            $rules += ['period' => ['required', Rule::in(['past', 'upcoming'])], 'venueUrl' => ['sometimes', 'string', 'max:2048'], 'venueId' => ['required_with:venueUrl', 'regex:/^[a-zA-Z0-9_-]{1,128}$/D'], 'artistName' => ['sometimes', 'string', 'max:255'], 'venueName' => ['sometimes', 'string', 'max:255'], 'tourId' => ['sometimes', 'regex:/^[a-zA-Z0-9_-]{1,128}$/D'], 'tourName' => ['required_with:tourId', 'string', 'max:255'], 'date' => ['sometimes', 'date_format:Y-m-d'], 'year' => ['sometimes', 'integer', 'between:1,9999'], 'countryCode' => ['sometimes', 'regex:/^[A-Z]{2}$/D']];
+            $rules += ['period' => ['required', Rule::in(['past', 'upcoming'])], 'venueUrl' => ['sometimes', 'string', 'max:2048'], 'venueId' => ['required_with:venueUrl', 'regex:/^[a-zA-Z0-9_-]{1,128}$/D'], 'artistName' => ['sometimes', 'string', 'max:255'], 'venueName' => ['sometimes', 'string', 'max:255'], 'tourId' => ['sometimes', 'regex:/^[a-zA-Z0-9_-]{1,128}$/D'], 'tourName' => ['required_with:tourId', 'string', 'max:255'], 'date' => ['sometimes', 'date_format:Y-m-d'], 'year' => ['sometimes', 'integer', 'between:1,9999'], 'countryCode' => ['sometimes', 'regex:/^[A-Z]{2}$/D'], 'cityId' => ['sometimes', 'regex:/^[0-9]{1,16}$/D'], 'cityName' => ['sometimes', 'string', 'max:255'], 'stateCode' => ['sometimes', 'regex:/^[A-Za-z0-9]{1,10}$/D'], 'state' => ['sometimes', 'string', 'max:255']];
         }
 
         return $rules;

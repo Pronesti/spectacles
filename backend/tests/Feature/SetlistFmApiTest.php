@@ -62,7 +62,7 @@ class SetlistFmApiTest extends TestCase
     public function test_empty_search_404_is_a_legitimate_empty_result(): void
     {
         ProviderHttp::fake(['https://api.setlist.fm/*' => ProviderHttp::response('', 404)]);
-        expect(app(SetlistFmApi::class)->search(new SetlistFmSearchQueryData(p: 1))->toArray())->toBe(['items' => [], 'more' => false]);
+        expect(app(SetlistFmApi::class)->search(new SetlistFmSearchQueryData(p: 1))->toArray())->toBe(['items' => [], 'more' => false, 'total' => 0, 'itemsPerPage' => 20]);
     }
 
     public function test_rate_limit_remains_actionable_without_retry_or_website_fallback(): void

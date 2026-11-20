@@ -22,6 +22,10 @@ class ProviderPerformanceSearchData extends Data
         public readonly Optional|string $date = new Optional,
         public readonly Optional|int $year = new Optional,
         public readonly Optional|string $countryCode = new Optional,
+        public readonly Optional|string $cityId = new Optional,
+        public readonly Optional|string $cityName = new Optional,
+        public readonly Optional|string $stateCode = new Optional,
+        public readonly Optional|string $state = new Optional,
     ) {}
 
     public function cursorScope(): string

@@ -14,6 +14,7 @@ use App\Http\Controllers\Attendances\ShowCollectionController;
 use App\Http\Controllers\Attendances\StoreAttendanceController;
 use App\Http\Controllers\Attendances\UpdateAttendanceController;
 use App\Http\Controllers\Events\ListEventsController;
+use App\Http\Controllers\Events\SearchSetlistFmFirstDateController;
 use App\Http\Controllers\Events\SearchSetlistFmPerformancesController;
 use App\Http\Controllers\Events\ShowEventController;
 use App\Http\Controllers\Events\ShowEventSetlistFmSetlistController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\Tours\SearchSetlistFmToursController;
 use App\Http\Controllers\Venues\ConfirmVenueController;
 use App\Http\Controllers\Venues\ListVenuesController;
 use App\Http\Controllers\Venues\SearchMusicBrainzPlacesController;
+use App\Http\Controllers\Venues\SearchSetlistFmCitiesController;
 use App\Http\Controllers\Venues\ShowCatalogVenueController;
 use App\Http\Controllers\Venues\ShowMusicBrainzPlaceController;
 use App\Http\Controllers\Venues\ShowSetlistFmVenueController;
@@ -49,6 +51,8 @@ Route::prefix('v1')->group(function (): void {
         Route::middleware('throttle:catalog-providers')->group(function (): void {
             Route::get('/providers/setlistfm/tours', SearchSetlistFmToursController::class);
             Route::get('/providers/setlistfm/performances', SearchSetlistFmPerformancesController::class);
+            Route::get('/providers/setlistfm/first-date', SearchSetlistFmFirstDateController::class);
+            Route::get('/providers/setlistfm/cities', SearchSetlistFmCitiesController::class);
             Route::get('/providers/setlistfm/performances/{id}', ShowSetlistFmPerformanceController::class)->where('id', '[a-zA-Z0-9_-]{1,128}');
             Route::get('/providers/setlistfm/venues/{id}', ShowSetlistFmVenueController::class)->where('id', '[a-zA-Z0-9_-]{1,128}');
             Route::get('/providers/setlistfm/events/{uuid}/setlist', ShowEventSetlistFmSetlistController::class)->whereUuid('uuid');

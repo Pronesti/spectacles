@@ -2,6 +2,7 @@
 
 namespace App\Http;
 
+use App\Http\Data\SetlistFmCitySearchQueryData;
 use App\Http\Data\SetlistFmSearchQueryData;
 use App\Http\Integrations\ProviderConnector;
 use App\Http\Integrations\SetlistFm\Requests\GetSetlistFmApiResource;
@@ -24,9 +25,9 @@ class SetlistFmClient
      * @param  class-string<TPayload>  $payloadClass
      * @return TPayload
      */
-    public function api(string $path, string $payloadClass, ?SetlistFmSearchQueryData $query = null): Data
+    public function api(string $path, string $payloadClass, SetlistFmSearchQueryData|SetlistFmCitySearchQueryData|null $query = null): Data
     {
-        if (! preg_match('~^(?:search/setlists|setlist/[a-zA-Z0-9_-]{1,128}|venue/[a-zA-Z0-9_-]{1,128})$~D', $path) || ! config('services.setlistfm.enabled') || ! $this->usesApi()) {
+        if (! preg_match('~^(?:search/setlists|search/cities|setlist/[a-zA-Z0-9_-]{1,128}|venue/[a-zA-Z0-9_-]{1,128})$~D', $path) || ! config('services.setlistfm.enabled') || ! $this->usesApi()) {
             throw new CatalogProviderUnavailable;
         }
         try {
@@ -38,6 +39,9 @@ class SetlistFmClient
                 }
                 if ($response->status() === 404 && $path === 'search/setlists') {
                     return $payloadClass::from(['setlist' => [], 'total' => 0, 'page' => $query->p ?? 1, 'itemsPerPage' => 20]);
+                }
+                if ($response->status() === 404 && $path === 'search/cities') {
+                    return $payloadClass::from(['cities' => [], 'total' => 0]);
                 }
                 if ($response->status() !== 200 || ProviderConnector::declaresOversizedBody($response)) {
                     throw new CatalogProviderUnavailable(reason: in_array($response->status(), [401, 403], true) ? 'setlistfm_api_auth' : null);

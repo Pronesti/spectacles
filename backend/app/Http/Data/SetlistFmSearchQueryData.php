@@ -17,6 +17,10 @@ class SetlistFmSearchQueryData extends Data
         public readonly Optional|int $year = new Optional,
         public readonly Optional|string $countryCode = new Optional,
         public readonly Optional|string $date = new Optional,
+        public readonly Optional|string $cityId = new Optional,
+        public readonly Optional|string $cityName = new Optional,
+        public readonly Optional|string $stateCode = new Optional,
+        public readonly Optional|string $state = new Optional,
     ) {}
 
     /**
@@ -34,6 +38,10 @@ class SetlistFmSearchQueryData extends Data
             'year' => $this->year,
             'countryCode' => $this->countryCode,
             'date' => $this->date,
+            'cityId' => $this->cityId,
+            'cityName' => $this->cityName,
+            'stateCode' => $this->stateCode,
+            'state' => $this->state,
         ], fn (Optional|int|string $value): bool => ! $value instanceof Optional);
         ksort($parameters);
 

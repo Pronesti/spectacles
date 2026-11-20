@@ -325,4 +325,53 @@ class SetlistFmApiDiscoveryTest extends TestCase
             ->assertOk()->assertJsonPath('data.0.localEvent.title', 'Saved title');
         ProviderHttp::assertSentCount(1);
     }
+
+    public function test_performance_search_narrows_by_city_and_state(): void
+    {
+        $this->fakeSearch([SetlistFmApiTest::performance()]);
+        $this->get($this->searchUrl(['cityId' => '5368361', 'cityName' => 'ignored', 'stateCode' => 'CA', 'countryCode' => 'US']))->assertOk()->assertJsonCount(1, 'data');
+        ProviderHttp::assertSent(fn (RecordedRequest $request): bool => str_contains($request->url(), 'search/setlists') && $request['cityId'] === '5368361' && $request['stateCode'] === 'CA' && ! isset($request['cityName']));
+        ProviderHttp::assertNotSent(fn (RecordedRequest $request): bool => isset($request['state']));
+        $this->get($this->searchUrl(['cityName' => 'La Plata', 'state' => 'Buenos Aires', 'countryCode' => 'AR']))->assertOk();
+        ProviderHttp::assertSent(fn (RecordedRequest $request): bool => str_contains($request->url(), 'search/setlists') && ($request['cityName'] ?? null) === 'La Plata' && ($request['state'] ?? null) === 'Buenos Aires');
+        foreach ([['cityId' => 'abc'], ['stateCode' => 'C A'], ['cityName' => str_repeat('x', 256)], ['state' => str_repeat('x', 256)]] as $invalid) {
+            $this->get($this->searchUrl($invalid))->assertUnprocessable();
+        }
+    }
+
+    public function test_city_search_returns_valid_cities_with_their_state(): void
+    {
+        ProviderHttp::fake(['https://api.setlist.fm/rest/1.0/search/cities*' => ProviderHttp::response(['cities' => [
+            ['id' => '3435910', 'name' => 'Buenos Aires', 'state' => 'Buenos Aires F.D.', 'stateCode' => '07', 'country' => ['code' => 'AR']],
+            ['id' => '3435910', 'name' => 'Duplicate', 'country' => ['code' => 'AR']],
+            ['id' => 'bad', 'name' => 'Broken', 'country' => ['code' => 'AR']],
+            ['id' => '3429652', 'name' => 'La Plata', 'state' => 'Buenos Aires', 'country' => ['code' => 'AR']],
+        ], 'total' => 4])]);
+        $this->get('/api/v1/providers/setlistfm/cities?'.http_build_query(['name' => 'Buenos', 'countryCode' => 'AR']))->assertOk()
+            ->assertJsonCount(2, 'data')->assertJsonPath('data.0.id', '3435910')->assertJsonPath('data.0.stateCode', '07')->assertJsonPath('data.1.state', 'Buenos Aires')->assertJsonPath('data.1.stateCode', null);
+        ProviderHttp::assertSent(fn (RecordedRequest $request): bool => str_contains($request->url(), 'search/cities') && $request['name'] === 'Buenos' && $request['country'] === 'AR');
+        $this->get('/api/v1/providers/setlistfm/cities?'.http_build_query(['name' => 'La Plata', 'state' => 'Buenos Aires']))->assertOk();
+        ProviderHttp::assertSent(fn (RecordedRequest $request): bool => str_contains($request->url(), 'search/cities') && $request['name'] === 'La Plata' && ($request['state'] ?? null) === 'Buenos Aires');
+        $this->get('/api/v1/providers/setlistfm/cities?name=Bu')->assertUnprocessable();
+        $this->get('/api/v1/providers/setlistfm/cities?'.http_build_query(['name' => 'Buenos', 'q' => 'x']))->assertUnprocessable();
+    }
+
+    public function test_first_date_reads_the_last_page_for_the_earliest_matching_show(): void
+    {
+        $show = fn (string $id, string $date, string $tour = 'North American Tour 1964'): array => SetlistFmApiTest::performance(['id' => $id, 'url' => 'https://www.setlist.fm/setlist/the-beatles/1964/hollywood-bowl-hollywood-ca-'.$id.'.html', 'eventDate' => $date, 'tour' => ['name' => $tour]]);
+        ProviderHttp::fake([
+            'https://api.setlist.fm/rest/1.0/search/setlists?*p=1*' => ProviderHttp::response(['setlist' => [$show('1a', '30-08-1964'), $show('1b', '29-08-1964')], 'total' => 3, 'page' => 1, 'itemsPerPage' => 2]),
+            'https://api.setlist.fm/rest/1.0/search/setlists?*p=2*' => ProviderHttp::response(['setlist' => [$show('1c', '23-08-1964'), $show('1d', '01-01-1964', 'Other tour')], 'total' => 3, 'page' => 2, 'itemsPerPage' => 2]),
+        ]);
+        $this->get('/api/v1/providers/setlistfm/first-date?'.http_build_query(['artistMbid' => SetlistFmApiTest::ARTIST_MBID, 'period' => 'past', 'tourName' => 'North American Tour 1964', 'cityId' => '5368361']))->assertOk()
+            ->assertJsonPath('data.0.date', '1964-08-23')->assertJsonPath('data.0.performances', 3);
+        ProviderHttp::assertSentCount(2);
+    }
+
+    public function test_first_date_of_a_single_page_costs_one_read_and_no_match_is_null(): void
+    {
+        $this->fakeSearch([], 0);
+        $this->get('/api/v1/providers/setlistfm/first-date?'.http_build_query(['artistMbid' => SetlistFmApiTest::ARTIST_MBID, 'period' => 'past', 'tourName' => 'Unknown']))->assertOk()->assertJsonPath('data.0.date', null);
+        ProviderHttp::assertSentCount(1);
+    }
 }

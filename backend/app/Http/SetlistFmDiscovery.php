@@ -3,11 +3,13 @@
 namespace App\Http;
 
 use App\Http\Data\ArtistValuesData;
+use App\Http\Data\FirstPerformanceDateData;
 use App\Http\Data\LocalEventData;
 use App\Http\Data\ManualPerformanceData;
 use App\Http\Data\ManualTourOptionData;
 use App\Http\Data\PerformancePreviewData;
 use App\Http\Data\PerformanceSummaryData;
+use App\Http\Data\ProviderCitySearchData;
 use App\Http\Data\ProviderCursorData;
 use App\Http\Data\ProviderCursorTokenData;
 use App\Http\Data\ProviderLocatorData;
@@ -20,6 +22,7 @@ use App\Http\Data\ProviderSetlistSongData;
 use App\Http\Data\ProviderTourData;
 use App\Http\Data\ProviderTourSearchData;
 use App\Http\Data\ProviderVenueData;
+use App\Http\Data\SetlistFmCitySearchQueryData;
 use App\Http\Data\SetlistFmSearchQueryData;
 use App\Http\Data\SetlistImportEntryData;
 use App\Http\Data\SetlistImportPerformerData;
@@ -103,35 +106,8 @@ class SetlistFmDiscovery
         $this->requireApi();
         $scope = $search->cursorScope();
         $position = $this->cursor('api-performances', $scope, $search->cursor);
-        try {
-            $mbid = $this->artistMbid($search);
-        } catch (ValidationException $unidentified) {
-            if (! is_string($search->artistName)) {
-                throw $unidentified;
-            }
-            $mbid = null;
-        }
-        $artistName = $mbid === null && is_string($search->artistName) ? $search->artistName : null;
-        if (is_string($search->venueUrl)) {
-            $this->venueUrl(is_string($search->venueId) ? $search->venueId : '', $search->venueUrl);
-        }
-        if ($mbid === null && $artistName === null && ! is_string($search->venueId)) {
-            throw ValidationException::withMessages(['artistMbid' => 'Select an identified Artist or Venue.']);
-        }
-        if (is_string($search->tourId)) {
-            throw ValidationException::withMessages(['tourId' => 'The API cannot verify website Tour IDs. Choose a Tour name or enter the details manually.']);
-        }
-        $result = app(SetlistFmApi::class)->search(new SetlistFmSearchQueryData(
-            p: $position->page,
-            artistMbid: $mbid ?? new Optional,
-            artistName: $artistName ?? new Optional,
-            venueId: $search->venueId,
-            venueName: is_string($search->venueId) ? new Optional : $search->venueName,
-            tourName: $search->tourName,
-            year: $search->year,
-            countryCode: $search->countryCode,
-            date: is_string($search->date) ? substr($search->date, 8, 2).'-'.substr($search->date, 5, 2).'-'.substr($search->date, 0, 4) : new Optional,
-        ));
+        [$query, $artistName] = $this->performanceQuery($search, $position->page);
+        $result = app(SetlistFmApi::class)->search($query);
         $rows = $result->items;
         if ($position->offset > count($rows)) {
             throw ValidationException::withMessages(['cursor' => 'Search again.']);
@@ -288,6 +264,73 @@ class SetlistFmDiscovery
         }
 
         return $this->attachVenue(app(SetlistFmApi::class)->venue($id));
+    }
+
+    public function cities(ProviderCitySearchData $search): ProviderPageData
+    {
+        $this->requireApi();
+
+        return $this->page(app(SetlistFmApi::class)->cities(new SetlistFmCitySearchQueryData($search->name, $search->countryCode, $search->stateCode, is_string($search->stateCode) ? new Optional : $search->state))->items, null, false);
+    }
+
+    public function firstDate(ProviderPerformanceSearchData $search): FirstPerformanceDateData
+    {
+        $this->requireApi();
+        $api = app(SetlistFmApi::class);
+        [$query, $artistName] = $this->performanceQuery($search, 1);
+        $first = $api->search($query);
+        $last = $first->more ? $api->search($this->performanceQuery($search, (int) ceil($first->total / max(1, $first->itemsPerPage)))[0]) : $first;
+        $dates = [];
+        foreach ([...$last->items, ...$first->items] as $row) {
+            if (is_string($search->tourName) && $row->namedTour() !== $search->tourName || is_string($search->countryCode) && $row->venue->values->countryCode !== $search->countryCode || $artistName !== null && $this->normalizedName($row->artist->values->name) !== $this->normalizedName($artistName)) {
+                continue;
+            }
+            $dates[] = sprintf('%04d-%02d-%02d', $row->date->year, $row->date->month, $row->date->day);
+        }
+
+        return new FirstPerformanceDateData($dates === [] ? null : min($dates), $first->total);
+    }
+
+    /**
+     * @return array{SetlistFmSearchQueryData, ?string}
+     */
+    private function performanceQuery(ProviderPerformanceSearchData $search, int $page): array
+    {
+        try {
+            $mbid = $this->artistMbid($search);
+        } catch (ValidationException $unidentified) {
+            if (! is_string($search->artistName)) {
+                throw $unidentified;
+            }
+            $mbid = null;
+        }
+        $artistName = $mbid === null && is_string($search->artistName) ? $search->artistName : null;
+        if (is_string($search->venueUrl)) {
+            $this->venueUrl(is_string($search->venueId) ? $search->venueId : '', $search->venueUrl);
+        }
+        if ($mbid === null && $artistName === null && ! is_string($search->venueId)) {
+            throw ValidationException::withMessages(['artistMbid' => 'Select an identified Artist or Venue.']);
+        }
+        if (is_string($search->tourId)) {
+            throw ValidationException::withMessages(['tourId' => 'The API cannot verify website Tour IDs. Choose a Tour name or enter the details manually.']);
+        }
+        $query = new SetlistFmSearchQueryData(
+            p: $page,
+            artistMbid: $mbid ?? new Optional,
+            artistName: $artistName ?? new Optional,
+            venueId: $search->venueId,
+            venueName: is_string($search->venueId) ? new Optional : $search->venueName,
+            tourName: $search->tourName,
+            year: $search->year,
+            countryCode: $search->countryCode,
+            cityId: $search->cityId,
+            cityName: is_string($search->cityId) ? new Optional : $search->cityName,
+            stateCode: $search->stateCode,
+            state: is_string($search->stateCode) || is_string($search->cityId) ? new Optional : $search->state,
+            date: is_string($search->date) ? substr($search->date, 8, 2).'-'.substr($search->date, 5, 2).'-'.substr($search->date, 0, 4) : new Optional,
+        );
+
+        return [$query, $artistName];
     }
 
     private function requireApi(): void

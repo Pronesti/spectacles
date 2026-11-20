@@ -16,5 +16,7 @@ class SetlistFmSearchResultData extends Data
         #[DataCollectionOf(ProviderPerformanceData::class)]
         public readonly array $items,
         public readonly bool $more,
+        public readonly int $total = 0,
+        public readonly int $itemsPerPage = 20,
     ) {}
 }

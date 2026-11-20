@@ -10,10 +10,14 @@ use App\Http\Data\ProviderPerformanceInputData;
 use App\Http\Data\ProviderRefInputData;
 use App\Http\Data\ProviderSetlistSongData;
 use App\Http\Data\ProviderVenueData;
+use App\Http\Data\SetlistFmCityData;
+use App\Http\Data\SetlistFmCityListData;
+use App\Http\Data\SetlistFmCitySearchQueryData;
 use App\Http\Data\SetlistFmSearchQueryData;
 use App\Http\Data\SetlistFmSearchResultData;
 use App\Http\Data\SetlistOverviewData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmArtistPayloadData;
+use App\Http\Integrations\SetlistFm\Data\SetlistFmCitiesPayloadData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmSearchPayloadData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmSetlistPayloadData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmSetsPayloadData;
@@ -27,7 +31,7 @@ class SetlistFmApi
 
     public function search(SetlistFmSearchQueryData $query): SetlistFmSearchResultData
     {
-        return $this->gate->run('setlist_api', 'search:v2:'.json_encode($query->parameters()), SetlistFmSearchResultData::class, function () use ($query): SetlistFmSearchResultData {
+        return $this->gate->run('setlist_api', 'search:v3:'.json_encode($query->parameters()), SetlistFmSearchResultData::class, function () use ($query): SetlistFmSearchResultData {
             $page = $this->client->api('search/setlists', SetlistFmSearchPayloadData::class, $query);
             if ($page->setlist === null || ! array_is_list($page->setlist) || count($page->setlist) > 100 || $page->total === null || $page->total < 0 || $page->page !== $query->p || $page->itemsPerPage === null || $page->itemsPerPage < 1 || $page->itemsPerPage > 100 || count($page->setlist) > $page->itemsPerPage) {
                 throw new CatalogProviderUnavailable;
@@ -44,7 +48,28 @@ class SetlistFmApi
                 $rows[$value->ref->externalId] = $value;
             }
 
-            return new SetlistFmSearchResultData(array_values($rows), $page->total > $page->page * $page->itemsPerPage);
+            return new SetlistFmSearchResultData(array_values($rows), $page->total > $page->page * $page->itemsPerPage, $page->total, $page->itemsPerPage);
+        }, true);
+    }
+
+    public function cities(SetlistFmCitySearchQueryData $query): SetlistFmCityListData
+    {
+        return $this->gate->run('setlist_api', 'cities:v1:'.json_encode($query->parameters()), SetlistFmCityListData::class, function () use ($query): SetlistFmCityListData {
+            $page = $this->client->api('search/cities', SetlistFmCitiesPayloadData::class, $query);
+            if ($page->cities === null || ! array_is_list($page->cities) || count($page->cities) > 100) {
+                throw new CatalogProviderUnavailable;
+            }
+            $cities = [];
+            foreach ($page->cities as $city) {
+                $name = $this->text($city->name);
+                $country = $city->country?->code;
+                if ($city->id === null || ! preg_match('/^[0-9]{1,16}$/D', $city->id) || $name === null || ! is_string($country) || ! preg_match('/^[A-Z]{2}$/D', $country)) {
+                    continue;
+                }
+                $cities[$city->id] ??= new SetlistFmCityData($city->id, $name, $this->text($city->state), is_string($city->stateCode) && preg_match('/^[A-Za-z0-9]{1,10}$/D', $city->stateCode) ? $city->stateCode : null, $country);
+            }
+
+            return new SetlistFmCityListData(array_slice(array_values($cities), 0, 10));
         }, true);
     }
 
