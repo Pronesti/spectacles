@@ -2,10 +2,14 @@
 
 namespace App\Http\Data;
 
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
 class PerformancePreviewData extends Data
 {
+    /**
+     * @param  list<SetlistImportEntryData>|null  $setlistEntries
+     */
     public function __construct(
         public readonly ProviderRefData $ref,
         public readonly string $url,
@@ -23,10 +27,15 @@ class PerformancePreviewData extends Data
         public readonly ?string $timezone,
         public readonly string $selection,
         public readonly ?LocalEventData $localEvent,
+        #[DataCollectionOf(SetlistImportEntryData::class)]
+        public readonly ?array $setlistEntries = null,
     ) {}
 
-    public static function expand(PerformanceSummaryData $summary, ProviderArtistData $artist, ?ProviderTourData $tour, ?string $tourName, ProviderVenueData $venue, ?string $time, ?string $timezone, string $selection, ?LocalEventData $localEvent): self
+    /**
+     * @param  list<SetlistImportEntryData>|null  $setlistEntries
+     */
+    public static function expand(PerformanceSummaryData $summary, ProviderArtistData $artist, ?ProviderTourData $tour, ?string $tourName, ProviderVenueData $venue, ?string $time, ?string $timezone, string $selection, ?LocalEventData $localEvent, ?array $setlistEntries = null): self
     {
-        return new self($summary->ref, $summary->url, $summary->date, $summary->artistName, $summary->venueName, $summary->city, $summary->localEventId, $summary->locator, $artist, $tour, $tourName, $venue, $time, $timezone, $selection, $localEvent);
+        return new self($summary->ref, $summary->url, $summary->date, $summary->artistName, $summary->venueName, $summary->city, $summary->localEventId, $summary->locator, $artist, $tour, $tourName, $venue, $time, $timezone, $selection, $localEvent, $setlistEntries);
     }
 }

@@ -56,10 +56,32 @@ test('setlist rows are named by their title, the review date is spoken, and an e
   state.draft.dateText = '2027-10-23'
   const props = { state, venues: [], catalog, musicbrainz, onChange: () => {}, onEditingChange: () => {} }
   const empty = render(WizardSetlistStep, props)
-  assert.doesNotMatch(empty, /<ol/); assert.match(empty, /<aside class="hint" aria-label="Review">/); assert.match(empty, /October 23, 2027/); assert.doesNotMatch(empty, /2027-10-23/)
-  state.draft.concert.setlist = [{ id: 'row-1', type: 'song', title: 'Danza Kuduro', artist: '', tape: false }]
+  assert.doesNotMatch(empty, /<ol/); assert.doesNotMatch(empty, /aria-label="Review"/); assert.match(empty, /empty setlist/)
+  state.draft.artists = [{ name: 'Maná', catalogId: null }]
+  state.draft.concert.setlist = [
+    { id: 'row-0', type: 'song', title: 'Intro', artist: '', tape: true },
+    { id: 'row-1', type: 'song', title: 'Danza Kuduro (acoustic)', artist: 'Carlos Santana', tape: false, songDraft: { key: 'k', input: { title: 'Danza Kuduro', disambiguation: null, selection: null } } },
+    { id: 'row-2', type: 'note', title: 'Encore', artist: '', tape: false },
+    { id: 'row-3', type: 'song', title: 'Rayando el sol', artist: 'Maná', tape: false },
+  ]
   const filled = render(WizardSetlistStep, props)
-  assert.match(filled, /<ol aria-label="Setlist">/); assert.match(filled, /aria-label="Edit 1, Danza Kuduro"[^>]*>Edit 1</); assert.match(filled, /aria-label="Remove 1, Danza Kuduro"[^>]*>Remove 1</)
+  assert.doesNotMatch(filled, /empty setlist/)
+  assert.match(filled, /<ol class="setlist-sheet" aria-label="Setlist">/); assert.match(filled, /aria-label="Edit 2, Danza Kuduro \(acoustic\)"/); assert.match(filled, /aria-label="Remove 4, Rayando el sol"/)
+  assert.match(filled, /aria-hidden="true">1<\/span><span class="setlist-sheet-text"><span class="setlist-sheet-title">Danza Kuduro<\/span><small>\(acoustic\)<\/small><small>\(with Carlos Santana\)<\/small>/)
+  assert.match(filled, /aria-hidden="true">2<\/span><span class="setlist-sheet-text"><span class="setlist-sheet-title">Rayando el sol<\/span><\/span>/)
+  assert.match(filled, /class="setlist-sheet-note"><span class="setlist-sheet-text">Encore</)
+  assert.ok(filled.indexOf('</ol>') < filled.indexOf('Add song'))
+})
+test('setlist step looks up a saved Event setlist, then offers to replace the songs already entered', () => {
+  const state = createWizard(), providers = { enabled: true, sessionKey: 'owner', client: {}, onUnauthorized: () => {} }
+  state.draft.concert.setlist = [{ id: 'row-1', type: 'song', title: 'Mine', artist: '', tape: false }]
+  const props = { state, venues: [], catalog, musicbrainz, providers, onChange: () => {}, onEditingChange: () => {} }
+  assert.doesNotMatch(render(WizardSetlistStep, props), /setlist\.fm/)
+  state.draft.setlistImport = { status: 'pending', eventId: '00000000-0000-4000-8000-000000000007' }
+  assert.match(render(WizardSetlistStep, props), /Looking up this concert’s setlist on setlist\.fm/)
+  state.draft.setlistImport = { status: 'offered', rows: [{ id: 'row-2', type: 'song', title: 'Oye mi amor', artist: '', tape: false }, { id: 'row-3', type: 'note', title: 'Encore', artist: '', tape: false }] }
+  const offered = render(WizardSetlistStep, props)
+  assert.match(offered, /setlist\.fm has 1 song for this concert/); assert.match(offered, />Replace my setlist</); assert.match(offered, />Keep mine</); assert.match(offered, /Mine/)
 })
 test('song and performer lookups name their search and create buttons apart, and the results list is not named twice', () => {
   const song = render(EntityAutocomplete, { kind: 'songs', label: 'Find a Song', catalog, musicbrainz, onPick: () => {} })

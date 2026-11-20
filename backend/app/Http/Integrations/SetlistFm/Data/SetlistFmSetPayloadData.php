@@ -13,6 +13,8 @@ class SetlistFmSetPayloadData extends Data
      * @param  array<SetlistFmSongPayloadData>|null  $song
      */
     public function __construct(
+        public readonly ?string $name = null,
+        public readonly ?int $encore = null,
         #[DataCollectionOf(SetlistFmSongPayloadData::class)]
         public readonly ?array $song = null,
     ) {}

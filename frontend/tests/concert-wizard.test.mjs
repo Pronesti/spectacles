@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createWizard, moveWizard, finishWizard, adoptWizardEvent, detachWizardEvent, changeWizardEntry, changeArtistInput, changeSongInput, changeTourInput, changeWizardArtists, changeWizardTours, resolveWizardTour, keepWizardEvent, wizardStepError, withAttendanceDefaults, beginWizardEventChange, selectManualWizardEvent } from '../src/concertWizard.ts'
+import { createWizard, moveWizard, finishWizard, adoptWizardEvent, detachWizardEvent, changeWizardEntry, changeArtistInput, changeSongInput, changeTourInput, changeWizardArtists, changeWizardTours, resolveWizardTour, keepWizardEvent, wizardStepError, withAttendanceDefaults, beginWizardEventChange, selectManualWizardEvent, wizardStepSummary } from '../src/concertWizard.ts'
 import { id, catalogFixture } from './catalog-fixtures.mjs'
 import { decodeCatalogEvent } from '../src/catalog.ts'
 test('Back retains one draft; finalization collects only referenced identities outside durable rows', () => {
@@ -203,4 +203,14 @@ test('a past concert is never saved as Interested', () => {
   state.draft.artists = [{ name: 'Artist', catalogId: null }]; state.draft.precision = 'exact'; state.draft.dateText = '2026-11-01'; state.draft.concert.interested = true; state.draft.concert.venueId = id(40)
   assert.equal(finishWizard(state, '2026-11-20').concert.interested, false)
   assert.equal(finishWizard(state, '2026-10-01').concert.interested, true)
+})
+test('completed steps are summarized by their artists, tours, and date with venue', () => {
+  const state = createWizard()
+  state.draft.artists = [{ name: 'Maná', catalogId: null }, { name: 'Carlos Santana', catalogId: null }]
+  state.draft.dateText = '2026-10-30'; state.draft.pendingVenue = { id: 'v', name: 'Allstate Arena', city: 'Rosemont' }
+  assert.deepEqual(wizardStepSummary(state, 'artist', []), ['Maná, Carlos Santana'])
+  assert.deepEqual(wizardStepSummary(state, 'tour', []), ['No tour'])
+  assert.deepEqual(wizardStepSummary(state, 'event', []), ['Oct 30, 2026', 'Allstate Arena'])
+  state.draft.dateText = ''; state.draft.pendingVenue = undefined
+  assert.deepEqual(wizardStepSummary(state, 'event', []), [])
 })

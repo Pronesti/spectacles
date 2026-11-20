@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Http\Data\ProviderRefData;
+use App\Http\Requests\PendingCatalogRules;
+use App\Http\SetlistFmSongIdentity;
 use App\Models\Artist;
 use App\Models\Event;
+use App\Models\SetlistEntry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as RecordedRequest;
@@ -78,7 +81,7 @@ class SetlistFmApiDiscoveryTest extends TestCase
         $row = $this->arrayAt($this->get($this->searchUrl())->assertOk()->json('data.0'));
         expect(array_keys($row))->toBe(['ref', 'url', 'date', 'artistName', 'venueName', 'city', 'localEventId', 'locator', 'setlist']);
         $preview = $this->arrayAt($this->get($this->previewUrl($row))->assertOk()->json('data.0'));
-        expect(array_keys($preview))->toBe(['ref', 'url', 'date', 'artistName', 'venueName', 'city', 'localEventId', 'locator', 'artist', 'tour', 'tourName', 'venue', 'time', 'timezone', 'selection', 'localEvent'])
+        expect(array_keys($preview))->toBe(['ref', 'url', 'date', 'artistName', 'venueName', 'city', 'localEventId', 'locator', 'artist', 'tour', 'tourName', 'venue', 'time', 'timezone', 'selection', 'localEvent', 'setlistEntries'])
             ->and(array_keys($this->arrayAt($preview, 'artist')))->toBe(['ref', 'values', 'url', 'selection', 'localId'])
             ->and(array_keys($this->arrayAt($preview, 'venue')))->toBe(['ref', 'values', 'url', 'linkedRefs', 'venueUrl', 'venueSources', 'localId', 'selection'])
             ->and(ProviderRefData::from($preview['ref'])->key())->toBe('{"provider":"setlist_fm","resourceType":"setlist","externalId":"63de4613"}');
@@ -222,6 +225,92 @@ class SetlistFmApiDiscoveryTest extends TestCase
         $this->assertDatabaseHas('tours', ['name' => 'North American Tour 1964']);
         $this->assertDatabaseCount('tour_provider_ids', 0);
         ProviderHttp::assertSentCount(2);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $sets
+     * @return array<array-key, mixed>
+     */
+    private function previewWithSets(array $sets): array
+    {
+        $this->fakeSearch([SetlistFmApiTest::performance(['sets' => ['set' => $sets]])]);
+        $row = $this->arrayAt($this->get($this->searchUrl())->assertOk()->json('data.0'));
+
+        return $this->arrayAt($this->get($this->previewUrl($row))->assertOk()->json('data.0'));
+    }
+
+    public function test_preview_imports_the_setlist_with_sections_tapes_notes_covers_and_guests(): void
+    {
+        $guest = '0383dadf-2a4e-4d10-a46a-e9e041da8eb3';
+        $preview = $this->previewWithSets([
+            ['song' => [['name' => 'Intro', 'tape' => true], ['name' => 'Twist and Shout', 'info' => 'acoustic'], ['name' => 'Roll Over Beethoven', 'cover' => ['mbid' => '7f8b8f3c-1d2b-4a5d-9e1a-2b3c4d5e6f70', 'name' => 'Chuck Berry']], ['name' => '']]],
+            ['encore' => 1, 'song' => [['name' => 'twist  and shout', 'with' => ['mbid' => $guest, 'name' => 'Queen']]]],
+        ]);
+        $entries = $this->arrayAt($preview, 'setlistEntries');
+        expect(array_map(fn (mixed $entry): array => [$this->arrayAt($entry)['type'], $this->arrayAt($entry)['title'], $this->arrayAt($entry)['tape']], $entries))->toBe([
+            ['song', 'Intro', true], ['song', 'Twist and Shout (acoustic)', false], ['song', 'Roll Over Beethoven', false], ['song', 'Unknown song', false], ['note', 'Encore', false], ['song', 'twist  and shout', false],
+        ])
+            ->and($this->arrayAt($entries, '1.song')['title'])->toBe('Twist and Shout')
+            ->and($this->arrayAt($entries, '1.song')['disambiguation'])->toBe('The Beatles')
+            ->and($this->arrayAt($entries, '2.song')['disambiguation'])->toBe('Chuck Berry')
+            ->and($this->arrayAt($entries, '3')['song'])->toBeNull()
+            ->and($this->arrayAt($entries, '5.song')['selection'])->toBe($this->arrayAt($entries, '1.song')['selection'])
+            ->and($this->arrayAt($entries, '5.performer')['name'])->toBe('Queen')
+            ->and($this->arrayAt($entries, '5.performer')['mbid'])->toBe($guest);
+        ProviderHttp::assertSentCount(2);
+    }
+
+    public function test_the_same_setlist_song_resolves_to_one_catalog_song_across_saves(): void
+    {
+        $songIds = [];
+        $titles = ['63de4613' => 'Twist and Shout', '73de4613' => 'TWIST and Shout'];
+        $rows = array_map(fn (string $id): array => SetlistFmApiTest::performance(['id' => $id, 'url' => 'https://www.setlist.fm/setlist/the-beatles/1964/hollywood-bowl-hollywood-ca-'.$id.'.html', 'sets' => ['set' => [['song' => [['name' => $titles[$id], 'info' => 'live']]]]]]), array_keys($titles));
+        ProviderHttp::fake(['https://api.setlist.fm/rest/1.0/search/setlists*' => ProviderHttp::response(['setlist' => $rows, 'total' => 2, 'page' => 1, 'itemsPerPage' => 20]), 'https://api.setlist.fm/rest/1.0/setlist/63de4613' => ProviderHttp::response($rows[0]), 'https://api.setlist.fm/rest/1.0/setlist/73de4613' => ProviderHttp::response($rows[1])]);
+        $found = $this->arrayAt($this->get($this->searchUrl())->assertOk()->json('data'));
+        foreach (array_values($titles) as $index => $title) {
+            $preview = $this->arrayAt($this->get($this->previewUrl($this->arrayAt($found, $index)))->assertOk()->json('data.0'));
+            $song = $this->arrayAt($preview, 'setlistEntries.0.song');
+            $entryId = (string) Str::uuid();
+            $songKey = (string) Str::uuid();
+            $body = [
+                'concert' => ['id' => (string) Str::uuid(), 'title' => 'Concert', 'artists' => ['The Beatles'], 'venueId' => null, 'date' => ['year' => 1964, 'month' => 8, 'day' => 23], 'time' => '', 'timezone' => null, 'interested' => false, 'ticketsBought' => true, 'notes' => '', 'catalog' => ['artistIds' => [null], 'tours' => []], 'setlist' => [['id' => $entryId, 'type' => 'song', 'title' => $title.' (live)', 'artist' => '', 'tape' => false]]],
+                'pendingCatalog' => ['artists' => [], 'songs' => [$songKey => ['title' => $song['title'], 'disambiguation' => $song['disambiguation'], 'selection' => $song['selection']]], 'lineup' => [], 'entries' => [$entryId => ['song' => $songKey]]],
+            ];
+            if ($songIds !== []) {
+                expect($song['localId'])->toBe($songIds[0]);
+            }
+            $this->postJson('/api/v1/attendances', $body)->assertOk();
+            $songIds[] = SetlistEntry::query()->where('external_id', $entryId)->firstOrFail()->song?->external_id;
+        }
+        expect($songIds[0])->not->toBeNull()->and($songIds[1])->toBe($songIds[0]);
+        $this->assertDatabaseCount('songs', 1);
+        $this->assertDatabaseHas('setlist_entries', ['display_text' => 'TWIST and Shout (live)']);
+    }
+
+    public function test_a_song_row_must_show_its_song_title_or_the_title_with_a_note(): void
+    {
+        expect(PendingCatalogRules::showsSong('Yesterday', 'Yesterday'))->toBeTrue()
+            ->and(PendingCatalogRules::showsSong('Yesterday (acoustic)', 'Yesterday'))->toBeTrue()
+            ->and(PendingCatalogRules::showsSong('Yesterday acoustic', 'Yesterday'))->toBeFalse()
+            ->and(PendingCatalogRules::showsSong('Let It Be', 'Yesterday'))->toBeFalse();
+    }
+
+    public function test_a_saved_event_imports_its_linked_setlist_and_an_unlinked_one_has_none(): void
+    {
+        $this->fakeSearch([SetlistFmApiTest::performance()]);
+        $linked = Event::factory()->create();
+        $linked->providerReferences()->create(['provider' => 'setlist_fm', 'resource_type' => 'setlist', 'provider_resource_id' => '63de4613']);
+        $this->get('/api/v1/providers/setlistfm/events/'.$linked->external_id.'/setlist')->assertOk()->assertJsonPath('data.0.title', 'Yesterday')->assertJsonPath('data.0.song.title', 'Yesterday');
+        $this->get('/api/v1/providers/setlistfm/events/'.Event::factory()->create()->external_id.'/setlist')->assertOk()->assertJsonCount(0, 'data');
+        ProviderHttp::assertSentCount(1);
+    }
+
+    public function test_setlist_song_identity_ignores_case_and_spacing_but_not_the_original_artist(): void
+    {
+        $artist = SetlistFmApiTest::ARTIST_MBID;
+        expect(SetlistFmSongIdentity::key($artist, 'The Beatles', 'Twist  and SHOUT'))->toBe(SetlistFmSongIdentity::key(strtoupper($artist), 'Other name', 'twist and shout'))
+            ->and(SetlistFmSongIdentity::key($artist, 'The Beatles', 'Twist and Shout'))->not->toBe(SetlistFmSongIdentity::key(null, 'The Beatles', 'Twist and Shout'))
+            ->and(SetlistFmSongIdentity::key(null, 'Chuck  Berry', 'Song'))->toBe(SetlistFmSongIdentity::key(null, 'chuck berry', 'Song'));
     }
 
     public function test_existing_api_event_uses_saved_details_without_another_provider_read(): void

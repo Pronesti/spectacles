@@ -82,6 +82,8 @@ class PendingCatalogRules
                     try {
                         if ($kind === 'series') {
                             app(CatalogProviderSelection::class)->tour($draft->selection, 'pendingCatalog.'.$map.'.'.$key.'.selection');
+                        } elseif ($kind === 'work') {
+                            app(CatalogProviderSelection::class)->song($draft->selection, 'pendingCatalog.'.$map.'.'.$key.'.selection');
                         } else {
                             app(MusicBrainzSelection::class)->read($draft->selection, $kind, 'pendingCatalog.'.$map.'.'.$key.'.selection');
                         }
@@ -114,7 +116,7 @@ class PendingCatalogRules
             }
             if (is_string($refs->song)) {
                 $draft = $pending->songs[$refs->song] ?? null;
-                if ($draft === null || is_string($row?->songCatalogId) || $row?->title !== $draft->title) {
+                if ($draft === null || is_string($row?->songCatalogId) || ! self::showsSong($row?->title, $draft->title)) {
                     $error('entries');
                 }
             }
@@ -132,5 +134,10 @@ class PendingCatalogRules
                 }
             }
         }
+    }
+
+    public static function showsSong(?string $display, string $title): bool
+    {
+        return $display === $title || is_string($display) && str_starts_with($display, $title.' (') && str_ends_with($display, ')');
     }
 }

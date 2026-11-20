@@ -45,8 +45,8 @@ class CatalogProviderData
         $kind = $value?->resourceType;
         $id = $value?->externalId;
         $valid = $provider === 'musicbrainz' ? in_array($kind, ['artist', 'work', 'series', 'place'], true) && is_string($id) && Str::isUuid($id)
-            : $provider === 'setlist_fm' && in_array($kind, ['artist', 'tour', 'venue', 'setlist'], true) && is_string($id) && preg_match('/^[a-zA-Z0-9_-]{1,128}$/D', $id);
-        if (! $valid || $provider === null) {
+            : $provider === 'setlist_fm' && is_string($id) && ($kind === 'song' ? preg_match('/^[a-f0-9]{64}$/D', $id) : in_array($kind, ['artist', 'tour', 'venue', 'setlist'], true) && preg_match('/^[a-zA-Z0-9_-]{1,128}$/D', $id));
+        if (! $valid || $provider === null || $kind === null) {
             throw new CatalogProviderUnavailable;
         }
 

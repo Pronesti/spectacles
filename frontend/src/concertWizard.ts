@@ -2,8 +2,9 @@ import type { ProviderRef } from './catalogProviders.ts'
 import { adoptCatalogEvent, changeSetlistEntry, createConcertDraft, finishConcertDraft } from './concertDraft.ts'
 import type { ConcertDraft } from './concertDraft.ts'
 import type { CatalogChoice, SetlistEntry, Venue } from './domain.ts'
-import { todayKey } from './domain.ts'
+import { formatDate, todayKey } from './domain.ts'
 import type { CatalogEvent } from './catalog.ts'
+import type { SetlistImportEntry } from './catalogProviders.ts'
 import { catalogUuid } from './catalog.ts'
 export type ArtistDraftInput = { name: string; type: string | null; disambiguation: string | null; selection: string | null }
 export type SongDraftInput = { title: string; disambiguation: string | null; selection: string | null }
@@ -17,9 +18,18 @@ export type WizardEntry = SetlistEntry & { songDraft?: PendingSong; performerDra
 export type PendingCatalog = { venue?: { selection: string }; event?: { selection: string }; tours?: Record<string, TourDraftInput>; tourChoices?: Record<string, string>; artists: Record<string, ArtistDraftInput>; songs: Record<string, SongDraftInput>; lineup: Record<string, string>; entries: Record<string, { song?: string; artist?: string }> }
 export type WizardStep = 'artist' | 'tour' | 'event' | 'setlist'
 export const wizardSteps: WizardStep[] = ['artist', 'tour', 'event', 'setlist']
+export function wizardStepSummary(state: WizardState, step: WizardStep, venues: Venue[]): string[] {
+  const draft = state.draft
+  if (step === 'artist') return [draft.artists.map(artist => artist.name).join(', ')].filter(Boolean)
+  if (step === 'tour') return [draft.tours.map(tour => tour.name).join(', ') || 'No tour']
+  if (step !== 'event') return []
+  const [year, month, day] = draft.dateText.split('-').map(Number), venue = draft.pendingVenue?.name ?? venues.find(local => local.id === draft.concert.venueId)?.name
+  return [year ? formatDate({ year, month: month || null, day: day || null }) : '', venue ?? ''].filter(Boolean)
+}
 export type ProviderBinding = { key: string; ref: ProviderRef; selection: string; linkedRefs?: ProviderRef[]; url?: string; venueUrl?: string; venueSources?: import('./catalogProviders.ts').VenueSource[] }
 export type LineupReview = { tour?: { artists: WizardArtistChoice[] }; event?: { artists: WizardArtistChoice[]; tours: WizardTourChoice[] } }
-export type WizardDraft = { eventChoicePending?: boolean; manualEvent?: boolean; lineupReview?: LineupReview; providerEvent?: ProviderBinding; providerVenue?: ProviderBinding } & Omit<ConcertDraft, 'artists' | 'tours' | 'concert'> & { artists: WizardArtistChoice[]; tours: WizardTourChoice[]; concert: Omit<ConcertDraft['concert'], 'setlist'> & { setlist: WizardEntry[] } }
+export type SetlistImport = { status: 'pending'; eventId: string } | { status: 'offered'; rows: WizardEntry[] }
+export type WizardDraft = { setlistImport?: SetlistImport; importedSetlist?: WizardEntry[]; eventChoicePending?: boolean; manualEvent?: boolean; lineupReview?: LineupReview; providerEvent?: ProviderBinding; providerVenue?: ProviderBinding } & Omit<ConcertDraft, 'artists' | 'tours' | 'concert'> & { artists: WizardArtistChoice[]; tours: WizardTourChoice[]; concert: Omit<ConcertDraft['concert'], 'setlist'> & { setlist: WizardEntry[] } }
 export type WizardState = { step: WizardStep; draft: WizardDraft }
 export type WizardSubmission = { concert: ConcertDraft['concert']; venue?: Venue; pendingCatalog?: PendingCatalog }
 export type ConcertTiming = 'past' | 'upcoming'
@@ -30,8 +40,10 @@ export function withAttendanceDefaults(previous: WizardState | null, next: Wizar
   return { ...next, draft: { ...next.draft, concert: { ...next.draft.concert, interested: timing === 'upcoming', ticketsBought: timing === 'past' } } }
 }
 export function createWizard(initialDate?: string, today = todayKey()): WizardState { return withAttendanceDefaults(null, { step: 'artist', draft: createConcertDraft(undefined, initialDate) }, today) }
-export function adoptWizardEvent(state: WizardState, event: CatalogEvent, venues: Venue[]): WizardState { const draft = { ...adoptCatalogEvent(state.draft, event, venues) }; delete (draft as WizardDraft).providerEvent; delete (draft as WizardDraft).providerVenue; delete (draft as WizardDraft).lineupReview; delete (draft as WizardDraft).eventChoicePending; delete (draft as WizardDraft).manualEvent; return { ...state, draft } }
-export function detachWizardEvent(state: WizardState): WizardState { const draft = { ...state.draft }; delete draft.eventId; delete draft.providerEvent; delete draft.eventChoicePending; delete draft.manualEvent; if (draft.lineupReview) { draft.lineupReview = { ...draft.lineupReview }; delete draft.lineupReview.event; if (!draft.lineupReview.tour) delete draft.lineupReview } return { ...state, draft } }
+export function adoptWizardEvent(state: WizardState, event: CatalogEvent, venues: Venue[]): WizardState { const draft = { ...adoptCatalogEvent(withoutImportedSetlist(state).draft, event, venues) }; delete (draft as WizardDraft).providerEvent; delete (draft as WizardDraft).providerVenue; delete (draft as WizardDraft).lineupReview; delete (draft as WizardDraft).eventChoicePending; delete (draft as WizardDraft).manualEvent; return { ...state, draft: { ...draft, setlistImport: { status: 'pending', eventId: event.id } } as WizardDraft } }
+export function withoutImportedSetlist(state: WizardState): WizardState { const draft = { ...state.draft }; delete draft.setlistImport; delete draft.importedSetlist; return { ...state, draft: untouchedImport(state.draft) ? { ...draft, concert: { ...draft.concert, setlist: [] } } : draft } }
+function untouchedImport(draft: WizardDraft) { return !!draft.importedSetlist && JSON.stringify(draft.importedSetlist) === JSON.stringify(draft.concert.setlist) }
+export function detachWizardEvent(state: WizardState): WizardState { const draft = { ...state.draft }; delete draft.setlistImport; delete draft.importedSetlist; delete draft.eventId; delete draft.providerEvent; delete draft.eventChoicePending; delete draft.manualEvent; if (draft.lineupReview) { draft.lineupReview = { ...draft.lineupReview }; delete draft.lineupReview.event; if (!draft.lineupReview.tour) delete draft.lineupReview } return { ...state, draft } }
 function sameChoices(a: readonly unknown[], b: readonly unknown[]) { return JSON.stringify(a) === JSON.stringify(b) }
 function reconcileLineup(state: WizardState): WizardState {
   if (!state.draft.lineupReview) return state
@@ -72,12 +84,41 @@ export function selectManualWizardEvent(state: WizardState, name: string): Wizar
   const next = detachWizardEvent(state)
   return { ...next, draft: { ...next.draft, manualEvent: true, precision: 'exact', dateText: state.draft.precision === 'exact' ? state.draft.dateText : '', concert: { ...next.draft.concert, title: name.trim() } } }
 }
+export function showsSong(display: string, title: string) { return display === title || display.startsWith(`${title} (`) && display.endsWith(')') }
+export function importedSetlistRows(entries: SetlistImportEntry[]): WizardEntry[] {
+  const songKeys = new Map<string, string>(), performerKeys = new Map<string, string>()
+  return entries.map(entry => {
+    const row: WizardEntry = { id: crypto.randomUUID(), type: entry.type, title: entry.title, artist: '', tape: entry.tape }
+    const song = entry.song, performer = entry.performer
+    if (song?.localId) row.songCatalogId = song.localId
+    else if (song) row.songDraft = { key: songKeys.get(song.selection) ?? songKeys.set(song.selection, crypto.randomUUID()).get(song.selection)!, input: { title: song.title, disambiguation: song.disambiguation, selection: song.selection } }
+    if (performer) {
+      row.artist = performer.name
+      if (performer.localId) row.artistCatalogId = performer.localId
+      else if (performer.mbid && performer.selection) row.performerDraft = { key: performerKeys.get(performer.mbid) ?? performerKeys.set(performer.mbid, crypto.randomUUID()).get(performer.mbid)!, mbid: performer.mbid, input: { name: performer.name, type: null, disambiguation: null, selection: performer.selection } }
+    }
+    return row
+  })
+}
+export function offerSetlist(state: WizardState, rows: WizardEntry[]): WizardState {
+  const draft = { ...state.draft }; delete draft.setlistImport
+  if (!rows.length) return { ...state, draft }
+  if (!draft.concert.setlist.length || untouchedImport(draft)) return { ...state, draft: { ...draft, importedSetlist: rows, concert: { ...draft.concert, setlist: rows } } }
+  return { ...state, draft: { ...draft, setlistImport: { status: 'offered', rows } } }
+}
+export function acceptSetlistOffer(state: WizardState): WizardState {
+  const offer = state.draft.setlistImport
+  if (offer?.status !== 'offered') return state
+  const draft = { ...state.draft }; delete draft.setlistImport
+  return { ...state, draft: { ...draft, importedSetlist: offer.rows, concert: { ...draft.concert, setlist: offer.rows } } }
+}
+export function dismissSetlistOffer(state: WizardState): WizardState { const draft = { ...state.draft }; delete draft.setlistImport; return { ...state, draft } }
 export function reopenWizardEvent(state: WizardState): WizardState {
-  const next = detachWizardEvent(state)
+  const next = detachWizardEvent(withoutImportedSetlist(state))
   return { ...next, draft: { ...next.draft, concert: { ...next.draft.concert, title: '' } } }
 }
 export function beginWizardEventChange(state: WizardState): WizardState {
-  const next = detachWizardEvent(state)
+  const next = detachWizardEvent(withoutImportedSetlist(state))
   return { ...next, draft: { ...next.draft, eventChoicePending: true } }
 }
 export function changeTourInput(input: TourDraftInput, patch: Partial<TourDraftInput>): TourDraftInput { return { ...input, ...patch, ...(patch.name !== undefined && patch.name !== input.name ? { selection: null } : {}) } }
@@ -156,7 +197,7 @@ export function finishWizard(state: WizardState, today = todayKey()): WizardSubm
   const setlist = state.draft.concert.setlist.map(entry => {
     const { songDraft, performerDraft, ...saved } = entry
     const refs: { song?: string; artist?: string } = {}
-    if (songDraft) { if (saved.songCatalogId || saved.type !== 'song' || saved.title !== songDraft.input.title) throw new Error('Choose one Song identity.'); register(pending.songs, songDraft); refs.song = songDraft.key }
+    if (songDraft) { if (saved.songCatalogId || saved.type !== 'song' || !showsSong(saved.title, songDraft.input.title)) throw new Error('Choose one Song identity.'); register(pending.songs, songDraft); refs.song = songDraft.key }
     if (performerDraft) { if (saved.artistCatalogId || saved.type !== 'song' || saved.artist !== performerDraft.input.name) throw new Error('Choose one performer identity.'); register(pending.artists, performerDraft); refs.artist = performerDraft.key }
     if (refs.song || refs.artist) pending.entries[entry.id] = refs
     return saved

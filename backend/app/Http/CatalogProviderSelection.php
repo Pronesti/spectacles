@@ -11,6 +11,7 @@ use App\Http\Data\ProviderPerformanceData;
 use App\Http\Data\ProviderPerformanceInputData;
 use App\Http\Data\ProviderProofData;
 use App\Http\Data\ProviderRefData;
+use App\Http\Data\ProviderRefInputData;
 use App\Http\Data\ProviderTourData;
 use App\Http\Data\ProviderVenueData;
 use Illuminate\Support\Facades\Crypt;
@@ -32,9 +33,9 @@ class CatalogProviderSelection
     }
 
     /**
-     * @return ($kind is 'performance' ? ProviderPerformanceData : ($kind is 'locator' ? ProviderLocatorData : ($kind is 'tour' ? ProviderTourData : ProviderVenueData)))
+     * @return ($kind is 'performance' ? ProviderPerformanceData : ($kind is 'locator' ? ProviderLocatorData : ($kind is 'tour' ? ProviderTourData : ($kind is 'song' ? ProviderRefData : ProviderVenueData))))
      */
-    public function read(string $proof, string $kind, string $path): ProviderPerformanceData|ProviderLocatorData|ProviderTourData|ProviderVenueData
+    public function read(string $proof, string $kind, string $path): ProviderPerformanceData|ProviderLocatorData|ProviderTourData|ProviderVenueData|ProviderRefData
     {
         try {
             if (strlen($proof) > 32768) {
@@ -80,17 +81,42 @@ class CatalogProviderSelection
         return $this->read($proof, 'tour', $path)->ref;
     }
 
+    public function song(string $proof, string $path): ProviderRefData
+    {
+        try {
+            $value = ProviderProofData::from(json_decode(Crypt::decryptString($proof), true, 32, JSON_THROW_ON_ERROR));
+        } catch (\Throwable) {
+            throw ValidationException::withMessages([$path => 'Select this Song again or enter it as text.']);
+        }
+        if ($value->v === 1) {
+            return new ProviderRefData('musicbrainz', 'work', app(MusicBrainzSelection::class)->read($proof, 'work', $path));
+        }
+
+        return $this->read($proof, 'song', $path);
+    }
+
+    private function songPayload(ProviderRefInputData $payload): ProviderRefData
+    {
+        $ref = CatalogProviderData::ref($payload);
+        if ($ref->provider !== 'setlist_fm' || $ref->resourceType !== 'song') {
+            throw new CatalogProviderUnavailable;
+        }
+
+        return $ref;
+    }
+
     /**
      * @param  Data|array<mixed>  $payload
-     * @return ($kind is 'performance' ? ProviderPerformanceData : ($kind is 'locator' ? ProviderLocatorData : ($kind is 'tour' ? ProviderTourData : ProviderVenueData)))
+     * @return ($kind is 'performance' ? ProviderPerformanceData : ($kind is 'locator' ? ProviderLocatorData : ($kind is 'tour' ? ProviderTourData : ($kind is 'song' ? ProviderRefData : ProviderVenueData))))
      */
-    private function payload(string $kind, Data|array $payload): ProviderPerformanceData|ProviderLocatorData|ProviderTourData|ProviderVenueData
+    private function payload(string $kind, Data|array $payload): ProviderPerformanceData|ProviderLocatorData|ProviderTourData|ProviderVenueData|ProviderRefData
     {
         return match ($kind) {
             'performance' => CatalogProviderData::performance($this->input(ProviderPerformanceInputData::class, $payload)),
             'locator' => $this->locatorPayload($this->input(ProviderLocatorInputData::class, $payload)),
             'tour' => CatalogProviderData::tour($this->input(ProviderEntityInputData::class, $payload)),
             'venue' => CatalogProviderData::venue($this->input(ProviderEntityInputData::class, $payload)),
+            'song' => $this->songPayload($this->input(ProviderRefInputData::class, $payload)),
             default => throw new \InvalidArgumentException('Unsupported provider selection kind.'),
         };
     }

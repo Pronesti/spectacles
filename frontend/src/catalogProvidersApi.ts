@@ -1,4 +1,4 @@
-import { decodeLocalVenue, decodePerformancePreview, decodePerformanceSummary, decodeProviderPage, decodeTourSearch, tourSuggestionKey, decodeVenue, decodeManualPerformance, isRecord } from './catalogProviders.ts'
+import { decodeLocalVenue, decodePerformancePreview, decodePerformanceSummary, decodeProviderPage, decodeSetlistImport, decodeTourSearch, tourSuggestionKey, decodeVenue, decodeManualPerformance, isRecord } from './catalogProviders.ts'
 import type { ArtistScope, PerformanceFilters, PerformanceSummary, ManualPerformance } from './catalogProviders.ts'
 export class CatalogProvidersError extends Error {
   readonly status: number
@@ -43,6 +43,7 @@ export function createCatalogProvidersClient(baseUrl: string, fetcher: typeof fe
     tours: async (scope: ArtistScope, q: string, signal?: AbortSignal, cursor?: string) => decodeProviderPage(await read('providers/setlistfm/tours', { ...scope, q, cursor }, signal), decodeTourSearch, tourSuggestionKey),
     performances: async (filters: PerformanceFilters, signal?: AbortSignal) => decodeProviderPage(await read('providers/setlistfm/performances', { ...filters }, signal), decodePerformanceSummary),
     preview: async (summary: PerformanceSummary, signal?: AbortSignal) => single(await read(`providers/setlistfm/performances/${encodeURIComponent(summary.ref.externalId)}`, { locator: summary.locator }, signal), decodePerformancePreview),
+    eventSetlist: async (eventId: string, signal?: AbortSignal) => { const body = await read(`providers/setlistfm/events/${encodeURIComponent(eventId)}/setlist`, {}, signal); if (!isRecord(body)) throw new Error('Invalid setlist response'); return decodeSetlistImport(body.data) },
     places: async (q: string, signal?: AbortSignal) => decodeProviderPage(await read('musicbrainz/places', { q }, signal), decodeVenue),
     place: async (id: string, signal?: AbortSignal) => single(await read(`musicbrainz/places/${encodeURIComponent(id)}`, {}, signal), decodeVenue),
     venue: async (id: string, venueUrl: string, signal?: AbortSignal) => single(await read(`providers/setlistfm/venues/${encodeURIComponent(id)}`, { venueUrl }, signal), decodeVenue),

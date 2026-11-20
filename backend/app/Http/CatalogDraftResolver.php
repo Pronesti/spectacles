@@ -30,9 +30,11 @@ class CatalogDraftResolver
         foreach (PendingCatalogData::DRAFT_KINDS as $map => $kind) {
             foreach ($pending->drafts($map) as $key => $draft) {
                 $path = 'pendingCatalog.'.$map.'.'.$key.'.selection';
-                $ref = $draft->selection === null ? null : ($kind === 'series'
-                    ? app(CatalogProviderSelection::class)->tour($draft->selection, $path)
-                    : new ProviderRefData('musicbrainz', $kind, app(MusicBrainzSelection::class)->read($draft->selection, $kind, $path)));
+                $ref = $draft->selection === null ? null : match ($kind) {
+                    'series' => app(CatalogProviderSelection::class)->tour($draft->selection, $path),
+                    'work' => app(CatalogProviderSelection::class)->song($draft->selection, $path),
+                    default => new ProviderRefData('musicbrainz', $kind, app(MusicBrainzSelection::class)->read($draft->selection, $kind, $path)),
+                };
                 $jobs[] = new PendingIdentityData($map, $key, $kind, $ref, $draft);
             }
         }

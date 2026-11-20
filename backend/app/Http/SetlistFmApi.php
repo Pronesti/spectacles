@@ -8,6 +8,7 @@ use App\Http\Data\ProviderEntityValuesInputData;
 use App\Http\Data\ProviderPerformanceData;
 use App\Http\Data\ProviderPerformanceInputData;
 use App\Http\Data\ProviderRefInputData;
+use App\Http\Data\ProviderSetlistSongData;
 use App\Http\Data\ProviderVenueData;
 use App\Http\Data\SetlistFmSearchQueryData;
 use App\Http\Data\SetlistFmSearchResultData;
@@ -18,6 +19,7 @@ use App\Http\Integrations\SetlistFm\Data\SetlistFmSetlistPayloadData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmSetsPayloadData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmTourPayloadData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmVenuePayloadData;
+use Illuminate\Support\Str;
 
 class SetlistFmApi
 {
@@ -48,7 +50,7 @@ class SetlistFmApi
 
     public function detail(string $id): ProviderPerformanceData
     {
-        return $this->gate->run('setlist_api', 'detail:v2:'.$id, ProviderPerformanceData::class, function () use ($id): ProviderPerformanceData {
+        return $this->gate->run('setlist_api', 'detail:v3:'.$id, ProviderPerformanceData::class, function () use ($id): ProviderPerformanceData {
             $value = $this->performance($this->client->api('setlist/'.$id, SetlistFmSetlistPayloadData::class));
             if ($value->ref->externalId !== $id) {
                 throw new CatalogProviderUnavailable;
@@ -88,7 +90,7 @@ class SetlistFmApi
         }
         $artist = $setlist->artist;
 
-        return CatalogProviderData::performance(new ProviderPerformanceInputData(
+        $value = CatalogProviderData::performance(new ProviderPerformanceInputData(
             ref: new ProviderRefInputData('setlist_fm', 'setlist', $setlist->id),
             url: $setlist->url,
             date: new CalendarDateData((int) $parts[3], (int) $parts[2], (int) $parts[1]),
@@ -99,22 +101,56 @@ class SetlistFmApi
             ),
             venue: $this->venueInput($setlist->venue),
             tourName: $setlist->tour instanceof SetlistFmTourPayloadData ? CatalogProviderData::text($setlist->tour->name) : null,
-            setlist: $this->overview($setlist->sets),
         ));
+        $songs = $this->songs($setlist->sets, $artist);
+
+        return $value->copyWith(setlist: $this->overview($songs), songs: $songs);
     }
 
-    private function overview(?SetlistFmSetsPayloadData $sets): SetlistOverviewData
+    /**
+     * @return list<ProviderSetlistSongData>
+     */
+    private function songs(?SetlistFmSetsPayloadData $sets, SetlistFmArtistPayloadData $artist): array
     {
-        $played = [];
+        $songs = [];
         foreach ($sets->set ?? [] as $set) {
             foreach ($set->song ?? [] as $song) {
-                if ($song->tape !== true) {
-                    $played[] = is_string($song->name) && trim($song->name) !== '' && mb_strlen($song->name) <= 255 && ! preg_match('/[\x00-\x1f]/', $song->name) ? trim($song->name) : null;
-                }
+                $original = $song->cover instanceof SetlistFmArtistPayloadData && $this->text($song->cover->name) !== null ? $song->cover : $artist;
+                $songs[] = new ProviderSetlistSongData(
+                    title: $this->text($song->name),
+                    tape: $song->tape === true,
+                    info: $this->text($song->info),
+                    setName: $this->text($set->name),
+                    encore: ($set->encore ?? 0) > 0,
+                    originalArtistMbid: $this->mbid($original->mbid),
+                    originalArtistName: $this->text($original->name) ?? '',
+                    guestMbid: $this->mbid($song->with?->mbid),
+                    guestName: $this->text($song->with?->name),
+                );
             }
         }
-        $named = array_values(array_filter($played, fn (?string $name): bool => $name !== null));
+
+        return array_slice($songs, 0, 500);
+    }
+
+    /**
+     * @param  list<ProviderSetlistSongData>  $songs
+     */
+    private function overview(array $songs): SetlistOverviewData
+    {
+        $played = array_values(array_filter($songs, fn (ProviderSetlistSongData $song): bool => ! $song->tape));
+        $named = array_values(array_filter(array_map(fn (ProviderSetlistSongData $song): ?string => $song->title, $played), fn (?string $title): bool => $title !== null));
 
         return new SetlistOverviewData(count($played), $named[0] ?? null, count($named) > 1 ? $named[count($named) - 1] : null);
+    }
+
+    private function text(?string $value): ?string
+    {
+        return is_string($value) && trim($value) !== '' && mb_strlen($value) <= 255 && ! preg_match('/[\x00-\x1f]/', $value) ? trim($value) : null;
+    }
+
+    private function mbid(?string $value): ?string
+    {
+        return is_string($value) && Str::isUuid($value) ? strtolower($value) : null;
     }
 }

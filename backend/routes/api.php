@@ -16,6 +16,7 @@ use App\Http\Controllers\Attendances\UpdateAttendanceController;
 use App\Http\Controllers\Events\ListEventsController;
 use App\Http\Controllers\Events\SearchSetlistFmPerformancesController;
 use App\Http\Controllers\Events\ShowEventController;
+use App\Http\Controllers\Events\ShowEventSetlistFmSetlistController;
 use App\Http\Controllers\Events\ShowSetlistFmPerformanceController;
 use App\Http\Controllers\Songs\ListSongsController;
 use App\Http\Controllers\Songs\SearchMusicBrainzWorksController;
@@ -50,6 +51,7 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/providers/setlistfm/performances', SearchSetlistFmPerformancesController::class);
             Route::get('/providers/setlistfm/performances/{id}', ShowSetlistFmPerformanceController::class)->where('id', '[a-zA-Z0-9_-]{1,128}');
             Route::get('/providers/setlistfm/venues/{id}', ShowSetlistFmVenueController::class)->where('id', '[a-zA-Z0-9_-]{1,128}');
+            Route::get('/providers/setlistfm/events/{uuid}/setlist', ShowEventSetlistFmSetlistController::class)->whereUuid('uuid');
             Route::get('/providers/venues/{uuid}', ShowCatalogVenueController::class)->whereUuid('uuid');
             Route::post('/providers/venues/confirm', ConfirmVenueController::class);
             Route::get('/musicbrainz/places', SearchMusicBrainzPlacesController::class);

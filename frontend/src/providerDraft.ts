@@ -1,13 +1,13 @@
 import { adoptCatalogVenue } from './concertDraft.ts'
 import type { CatalogVenue } from './catalog.ts'
-import { adoptWizardEvent } from './concertWizard.ts'
+import { adoptWizardEvent, importedSetlistRows, offerSetlist, withoutImportedSetlist } from './concertWizard.ts'
 import type { WizardState, WizardArtistChoice, WizardTourChoice } from './concertWizard.ts'
 import type { Venue } from './domain.ts'
 import type { PerformancePreview, PerformanceSummary, PerformanceFilters, ProviderRef, VenueSuggestion, VenueSource, ArtistScope, ManualPerformance } from './catalogProviders.ts'
 import { providerKey } from './catalogProviders.ts'
 export function performanceSummary(p: PerformanceSummary): PerformanceSummary { return { ref: p.ref, artistName: p.artistName, venueName: p.venueName, city: p.city, date: p.date, url: p.url, locator: p.locator, localEventId: p.localEventId } }
 export function detachPerformance(state: WizardState): WizardState {
-  const draft = { ...state.draft }; delete draft.eventId; delete draft.providerEvent; delete draft.eventChoicePending; delete draft.manualEvent
+  const draft = { ...withoutImportedSetlist(state).draft }; delete draft.eventId; delete draft.providerEvent; delete draft.eventChoicePending; delete draft.manualEvent
   return { ...state, draft }
 }
 export function performanceChangeNeedsDetach(state: WizardState, patch: { artist?: boolean; tour?: boolean; venue?: boolean; date?: boolean }): boolean { return !!(state.draft.eventId || state.draft.providerEvent) && Object.values(patch).some(Boolean) }
@@ -24,6 +24,10 @@ export function applyProviderVenue(state: WizardState, candidate: VenueSuggestio
   return { ...state, draft }
 }
 export function applyPerformance(state: WizardState, preview: PerformancePreview, venues: Venue[]): WizardState {
+  const applied = applyPerformanceDetails(state, preview, venues)
+  return preview.setlistEntries ? offerSetlist(applied, importedSetlistRows(preview.setlistEntries)) : applied
+}
+function applyPerformanceDetails(state: WizardState, preview: PerformancePreview, venues: Venue[]): WizardState {
   if (preview.localEvent) {
     const result = adoptWizardEvent(state, preview.localEvent, venues)
     delete result.draft.providerEvent; delete result.draft.providerVenue

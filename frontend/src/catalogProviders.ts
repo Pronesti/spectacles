@@ -13,7 +13,8 @@ export type VenueSource = { externalId: string; url: string }
 export type VenueSuggestion = ProviderEntity<VenueValues> & { linkedRefs: ProviderRef[]; venueUrl?: string; venueSources?: VenueSource[] }
 export type SetlistOverview = { songCount: number; openingSong: string | null; closingSong: string | null }
 export type PerformanceSummary = { ref: ProviderRef; artistName: string; venueName: string; city: string; date: { year: number; month: number; day: number }; url: string; locator: string; localEventId: string | null; setlist?: SetlistOverview | null }
-export type PerformancePreview = PerformanceSummary & { artist: ProviderEntity<{ name: string; type: string | null; disambiguation: string | null }>; tour: TourSuggestion | null; tourName?: string | null; venue: VenueSuggestion; time: string | null; timezone: string | null; selection: string; localEvent: CatalogEvent | null }
+export type PerformancePreview = PerformanceSummary & { artist: ProviderEntity<{ name: string; type: string | null; disambiguation: string | null }>; tour: TourSuggestion | null; tourName?: string | null; venue: VenueSuggestion; time: string | null; timezone: string | null; selection: string; localEvent: CatalogEvent | null; setlistEntries?: SetlistImportEntry[] | null }
+export type SetlistImportEntry = { type: 'song' | 'note'; title: string; tape: boolean; song: { title: string; disambiguation: string | null; selection: string; localId: string | null } | null; performer: { name: string; mbid: string | null; selection: string | null; localId: string | null } | null }
 export type ManualPerformance = { artist: PerformancePreview['artist']; venue: VenueSuggestion; tourName: string | null; date: PerformanceSummary['date']; time: null; timezone: null }
 export type ProviderPage<T> = { items: T[]; nextCursor: string | null; partial: boolean }
 export type ArtistScope = { artistUuid?: string; artistMbid?: string }
@@ -136,7 +137,17 @@ export function decodePerformancePreview(value: unknown): PerformancePreview {
   if (a.ref.provider !== 'musicbrainz' || a.ref.resourceType !== 'artist') return bad()
   const time = nullable(v.time, 32), existing = v.localEvent === null ? null : localEvent(v.localEvent)
   if (time !== null && !/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(time) || (existing?.id ?? null) !== summary.localEventId) return bad()
-  return { ...summary, artist: { ref: a.ref, url: a.url, selection: a.selection, localId: a.localId, values: { name: text(av.name), type: nullable(av.type), disambiguation: nullable(av.disambiguation) } }, tour: v.tour === null ? null : decodeTour(v.tour), ...(v.tourName === undefined ? {} : { tourName: nullable(v.tourName) }), venue: decodeVenue(v.venue), time, timezone: zone(v.timezone), selection: text(v.selection, 32768), localEvent: existing }
+  return { ...summary, artist: { ref: a.ref, url: a.url, selection: a.selection, localId: a.localId, values: { name: text(av.name), type: nullable(av.type), disambiguation: nullable(av.disambiguation) } }, tour: v.tour === null ? null : decodeTour(v.tour), ...(v.tourName === undefined ? {} : { tourName: nullable(v.tourName) }), venue: decodeVenue(v.venue), time, timezone: zone(v.timezone), selection: text(v.selection, 32768), localEvent: existing, setlistEntries: v.setlistEntries === undefined || v.setlistEntries === null ? null : decodeSetlistImport(v.setlistEntries) }
+}
+export function decodeSetlistImport(value: unknown): SetlistImportEntry[] {
+  if (!Array.isArray(value) || value.length > 1000) return bad()
+  return value.map(row => {
+    const v = object(row)
+    if (v.type !== 'song' && v.type !== 'note' || typeof v.tape !== 'boolean') return bad()
+    const song = v.song === null ? null : object(v.song), performer = v.performer === null ? null : object(v.performer)
+    if (v.type === 'note' && (song || performer)) return bad()
+    return { type: v.type, title: text(v.title, 2000), tape: v.tape, song: song && { title: text(song.title), disambiguation: nullable(song.disambiguation), selection: text(song.selection, 4096), localId: uuid(song.localId) }, performer: performer && { name: text(performer.name), mbid: uuid(performer.mbid), selection: performer.selection === null ? null : text(performer.selection, 4096), localId: uuid(performer.localId) } }
+  })
 }
 export function decodeManualPerformance(value: unknown): ManualPerformance {
   const v = object(value), a = entity(v.artist), av = object(a.values), date = object(v.date)

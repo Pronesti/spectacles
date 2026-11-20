@@ -19,3 +19,4 @@ Add a record as `NNNN-short-title.md` with the next free number. When a decision
 | [0011](0011-concert-creation-scope-and-catalog-search.md) | Concert creation scope and catalog search fallback |
 | [0012](0012-design-references.md) | Visual design references live in `frontend/design/` |
 | [0013](0013-local-seed-accounts.md) | Local seed accounts |
+| [0014](0014-setlistfm-setlist-import.md) | setlist.fm setlists import with a stable song identity |

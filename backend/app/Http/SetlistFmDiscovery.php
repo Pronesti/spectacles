@@ -15,10 +15,15 @@ use App\Http\Data\ProviderPageData;
 use App\Http\Data\ProviderPerformanceData;
 use App\Http\Data\ProviderPerformanceSearchData;
 use App\Http\Data\ProviderRefData;
+use App\Http\Data\ProviderRefInputData;
+use App\Http\Data\ProviderSetlistSongData;
 use App\Http\Data\ProviderTourData;
 use App\Http\Data\ProviderTourSearchData;
 use App\Http\Data\ProviderVenueData;
 use App\Http\Data\SetlistFmSearchQueryData;
+use App\Http\Data\SetlistImportEntryData;
+use App\Http\Data\SetlistImportPerformerData;
+use App\Http\Data\SetlistImportSongData;
 use App\Http\Data\SetlistOverviewData;
 use App\Http\Data\TourCursorScopeData;
 use App\Http\Data\TourValuesData;
@@ -26,6 +31,7 @@ use App\Http\Data\VenueValuesData;
 use App\Models\ArtistProviderId;
 use App\Models\Event;
 use App\Models\EventProviderReference;
+use App\Models\SongProviderId;
 use App\Models\Tour;
 use App\Models\TourProviderId;
 use App\Models\Venue;
@@ -198,9 +204,64 @@ class SetlistFmDiscovery
             venue: $this->attachVenue($value->venue),
             time: $value->time,
             timezone: $value->timezone,
-            selection: $known === null ? $this->proofs->issue('performance', $value->copyWith(setlist: new Optional)) : $locator,
+            selection: $known === null ? $this->proofs->issue('performance', $value->copyWith(setlist: new Optional, songs: new Optional)) : $locator,
             localEvent: $local,
+            setlistEntries: is_array($value->songs) ? $this->setlistEntries($value->songs) : null,
         );
+    }
+
+    /**
+     * @return list<SetlistImportEntryData>|null
+     */
+    public function eventSetlist(Event $event): ?array
+    {
+        $reference = $event->providerReferences()->where('provider', 'setlist_fm')->where('resource_type', 'setlist')->first();
+        if ($reference === null) {
+            return null;
+        }
+        $songs = app(SetlistFmApi::class)->detail($reference->provider_resource_id)->songs;
+
+        return is_array($songs) ? $this->setlistEntries($songs) : [];
+    }
+
+    /**
+     * @param  list<ProviderSetlistSongData>  $songs
+     * @return list<SetlistImportEntryData>
+     */
+    private function setlistEntries(array $songs): array
+    {
+        $entries = [];
+        $section = null;
+        $issued = [];
+        foreach ($songs as $song) {
+            $heading = $song->encore ? ($song->setName ?? 'Encore') : $song->setName;
+            if ($heading !== null && $heading !== $section) {
+                $entries[] = new SetlistImportEntryData('note', $heading, false, null, null);
+            }
+            $section = $heading;
+            if ($song->title === null) {
+                $entries[] = new SetlistImportEntryData('song', 'Unknown song', $song->tape, null, null);
+
+                continue;
+            }
+            $key = SetlistFmSongIdentity::key($song->originalArtistMbid, $song->originalArtistName, $song->title);
+            $issued[$key] ??= $this->proofs->issue('song', new ProviderRefInputData('setlist_fm', 'song', $key));
+            $localSong = SongProviderId::query()->where(['provider' => 'setlist_fm', 'resource_type' => 'song', 'provider_resource_id' => $key])->first()?->song;
+            $performer = null;
+            if ($song->guestName !== null) {
+                $localGuest = $song->guestMbid === null ? null : ArtistProviderId::query()->where(['provider' => 'musicbrainz', 'resource_type' => 'artist', 'provider_resource_id' => $song->guestMbid])->first()?->artist;
+                $performer = new SetlistImportPerformerData($localGuest->name ?? $song->guestName, $song->guestMbid, $song->guestMbid === null ? null : app(MusicBrainzSelection::class)->issue('artist', $song->guestMbid), $localGuest?->external_id);
+            }
+            $entries[] = new SetlistImportEntryData(
+                type: 'song',
+                title: $song->info === null ? $song->title : mb_substr($song->title.' ('.$song->info.')', 0, 2000),
+                tape: $song->tape,
+                song: new SetlistImportSongData($song->title, $localSong === null ? ($song->originalArtistName === '' ? null : $song->originalArtistName) : $localSong->disambiguation, $issued[$key], $localSong?->external_id),
+                performer: $performer,
+            );
+        }
+
+        return $entries;
     }
 
     private function venueUrl(string $id, string $url): string
