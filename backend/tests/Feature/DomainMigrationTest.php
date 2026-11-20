@@ -32,7 +32,7 @@ class DomainMigrationTest extends TestCase
                 'name' => 'Retained', 'email' => 'retained@example.com',
                 'password' => 'retained', 'external_id' => (string) Str::uuid7(),
             ]);
-            Artisan::call('migrate:rollback', ['--database' => 'domain_cycle', '--step' => 10, '--force' => true, '--no-interaction' => true]);
+            Artisan::call('migrate:rollback', ['--database' => 'domain_cycle', '--step' => 11, '--force' => true, '--no-interaction' => true]);
             expect(Schema::hasTable('attendances'))->toBeFalse()
                 ->and(Schema::hasTable('event_provider_references'))->toBeFalse()
                 ->and(Schema::hasColumn('users', 'external_id'))->toBeFalse()

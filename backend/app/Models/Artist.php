@@ -9,7 +9,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'type', 'disambiguation'])]
+/**
+ * @property string|null $image_url
+ */
+#[Fillable(['name', 'type', 'disambiguation', 'image_url'])]
 class Artist extends Model
 {
     /** @use HasFactory<ArtistFactory> */

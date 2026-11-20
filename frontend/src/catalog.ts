@@ -2,7 +2,7 @@ import { validDate, validVenueMetadata } from './domain.ts'
 import type { EventDate, VenueImage } from './domain.ts'
 
 export type CatalogKind = 'events' | 'artists' | 'venues' | 'songs' | 'tours'
-export type CatalogArtist = { id: string; name: string; type: string | null; disambiguation: string | null }
+export type CatalogArtist = { id: string; name: string; type: string | null; disambiguation: string | null; imageUrl: string | null }
 export type CatalogSong = { id: string; title: string; disambiguation: string | null }
 export type CatalogVenue = { id: string; name: string; street: string | null; house_number: string | null; postal_code: string | null; city: string | null; region: string | null; country_code: string | null; lat: number | null; lng: number | null; timezone: string | null; address?: string | null; aliases?: string[]; image?: VenueImage | null }
 export type CatalogTour = { id: string; name: string; artists: CatalogArtist[] }
@@ -44,7 +44,7 @@ function decoder(document: unknown) {
     const links = relation(row, name)
     return Array.isArray(links) ? links.map(link => resolve(link, type)) : invalid()
   }
-  const artist = (row: Obj): CatalogArtist => ({ id: row.id, name: string(row.attributes.name), type: nullableString(row.attributes.type), disambiguation: nullableString(row.attributes.disambiguation) })
+  const artist = (row: Obj): CatalogArtist => ({ id: row.id, name: string(row.attributes.name), type: nullableString(row.attributes.type), disambiguation: nullableString(row.attributes.disambiguation), imageUrl: row.attributes.image_url === undefined ? null : nullableString(row.attributes.image_url) })
   const venue = (row: Obj): CatalogVenue => {
     const a = row.attributes
     const coordinate = (value: unknown): number | null => {

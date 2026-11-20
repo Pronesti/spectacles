@@ -26,6 +26,15 @@ return [
         'commons_daily_limit' => (int) env('VENUE_IMAGES_COMMONS_DAILY_LIMIT', 0),
         'cache_seconds' => (int) env('VENUE_IMAGES_CACHE_SECONDS', 0),
     ],
+    'artist_images' => [
+        'enabled' => env('ARTIST_IMAGES_ENABLED', false),
+        'wikidata_sparql_interval_ms' => (int) env('ARTIST_IMAGES_WIKIDATA_INTERVAL_MS', 1000),
+        'wikidata_sparql_daily_limit' => (int) env('ARTIST_IMAGES_WIKIDATA_DAILY_LIMIT', 0),
+        'audiodb_interval_ms' => (int) env('ARTIST_IMAGES_AUDIODB_INTERVAL_MS', 2000),
+        'audiodb_daily_limit' => (int) env('ARTIST_IMAGES_AUDIODB_DAILY_LIMIT', 0),
+        'audiodb_key' => env('ARTIST_IMAGES_AUDIODB_KEY', '123'),
+        'cache_seconds' => (int) env('ARTIST_IMAGES_CACHE_SECONDS', 0),
+    ],
     'musicbrainz' => ['enabled' => env('MUSICBRAINZ_ENABLED', false), 'user_agent' => $musicBrainzUserAgent],
 
     'postmark' => [

@@ -87,6 +87,7 @@ class ProviderReadGate
         [$group, $prefix] = match ($channel) {
             'setlist_api' => ['setlistfm', 'api'],
             'wikidata' => ['venue_images', 'wikidata'], 'commons' => ['venue_images', 'commons'],
+            'wikidata_sparql' => ['artist_images', 'wikidata_sparql'], 'audiodb' => ['artist_images', 'audiodb'],
             default => throw new \InvalidArgumentException('Unknown provider channel.'),
         };
         $dailyLimit = Config::integer('services.'.$group.'.'.$prefix.'_daily_limit', 0);

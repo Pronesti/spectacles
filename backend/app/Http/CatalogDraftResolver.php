@@ -84,9 +84,13 @@ class CatalogDraftResolver
         if ($existing !== null) {
             return $this->parent($existing);
         }
+        $attributes = $draft->attributes();
+        if ($draft instanceof PendingArtistData && $ref->provider === 'musicbrainz') {
+            $attributes['image_url'] = app(ArtistImageClient::class)->find($ref->externalId);
+        }
         try {
-            return DB::transaction(function () use ($model, $reference, $foreignKey, $tuple, $draft): Artist|Song|Tour {
-                $parent = $model::query()->create($draft->attributes());
+            return DB::transaction(function () use ($model, $reference, $foreignKey, $tuple, $attributes): Artist|Song|Tour {
+                $parent = $model::query()->create($attributes);
                 $reference::query()->create([$foreignKey => $parent->id, ...$tuple]);
 
                 return $parent;

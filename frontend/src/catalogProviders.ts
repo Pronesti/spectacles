@@ -119,7 +119,7 @@ function setlistOverview(value: unknown): SetlistOverview | null {
 function localEvent(value: unknown): CatalogEvent {
   const v = object(value), d = object(v.date)
   if (!catalogUuid(v.id) || !validDate(d as EventDate) || !Array.isArray(v.artists) || !Array.isArray(v.tours) || v.artists.length > 100 || v.tours.length > 100) return bad()
-  const decodeArtist = (raw: unknown) => { const a = object(raw); if (!catalogUuid(a.id)) return bad(); return { id: a.id, name: text(a.name), type: nullable(a.type), disambiguation: nullable(a.disambiguation) } }
+  const decodeArtist = (raw: unknown) => { const a = object(raw); if (!catalogUuid(a.id)) return bad(); return { id: a.id, name: text(a.name), type: nullable(a.type), disambiguation: nullable(a.disambiguation), imageUrl: null } }
   const artists = v.artists.map(decodeArtist)
   const tours = v.tours.map(raw => { const t = object(raw); if (!catalogUuid(t.id)) return bad(); if (!Array.isArray(t.artists) || t.artists.length > 100) return bad(); return { id: t.id, name: text(t.name), artists: t.artists.map(decodeArtist) } })
   let venue: CatalogVenue | null = null

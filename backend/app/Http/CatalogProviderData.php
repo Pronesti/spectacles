@@ -215,6 +215,26 @@ class CatalogProviderData
         );
     }
 
+    public static function artistImage(string $url): string
+    {
+        $url = self::text($url, 2048);
+        $parts = parse_url($url);
+        if (! is_array($parts) || isset($parts['user']) || isset($parts['pass']) || isset($parts['port']) || isset($parts['query']) || isset($parts['fragment'])) {
+            throw new CatalogProviderUnavailable;
+        }
+        $scheme = $parts['scheme'] ?? '';
+        $host = $parts['host'] ?? '';
+        $path = $parts['path'] ?? '';
+        if (in_array($scheme, ['http', 'https'], true) && $host === 'commons.wikimedia.org' && preg_match('~^/wiki/Special:FilePath/[^/?#]+$~D', $path)) {
+            return 'https://commons.wikimedia.org'.$path.'?width=960';
+        }
+        if ($scheme === 'https' && in_array($host, ['r2.theaudiodb.com', 'www.theaudiodb.com'], true) && preg_match('~^/images/[^?#]+$~D', $path)) {
+            return $url;
+        }
+
+        throw new CatalogProviderUnavailable;
+    }
+
     public static function performance(ProviderPerformanceInputData $value): ProviderPerformanceData
     {
         $ref = self::ref($value->ref);
