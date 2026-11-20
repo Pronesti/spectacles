@@ -47,8 +47,8 @@ test('restored row and both nested child editors use recovered fields rather tha
  }
 })
 test('query text restores with results closed; a pending Event preview has an explicit recovery/dismiss path', () => {
- const html = render(Event, fixture({ eventQuery: 'Partial Event query', venueQuery: 'Partial Venue query', eventPreviewId: id(5) }, 'event'))
- assert.match(html, /value="Partial Event query"/); assert.match(html, /value="Partial Venue query"/)
+ const html = render(Event, fixture({ venueQuery: 'Partial Venue query', eventPreviewId: id(5) }, 'event'))
+ assert.match(html, /value="Partial Venue query"/)
  assert.match(html, /aria-expanded="false"/); assert.doesNotMatch(html, /role="listbox"/)
  assert.match(html, /Sign in to reload the selected Event preview/); assert.match(html, /Dismiss preview/)
 })

@@ -11,10 +11,11 @@ import { providerKey } from '../catalogProviders'
 import { performanceSummary } from '../providerDraft'
 import { formatDate } from '../domain'
 import { useRecoveryField } from './ConcertRecovery'
+import { ConcertPickStatus } from './ConcertPickStatus'
 export function PerformanceFeedback({ loading, error, manual, onUseManual }: { loading: boolean; error: string; manual: ManualPerformance | null; onUseManual?: () => void }) {
   return <>{loading && <p role="status">Loading source details…</p>}{error && <p role="alert">{error}</p>}{manual && onUseManual && <div><p>Tour ID enrichment failed. Available values can fill a manual Event; the Event and Tour will have no setlist.fm identity.</p><Button type="button" onPress={onUseManual}>Use available details manually</Button></div>}</>
 }
-export function PerformancePicker({ providers, filters, query, onApply, onApplyManual, onEditingChange, history = false, previewOnly = false, applyOnSelect = false, initialSummary, onDismiss }: { applyOnSelect?: boolean; onDismiss?: () => void; previewOnly?: boolean; initialSummary?: PerformanceSummary; query?: string; providers?: CatalogProvidersAccess; filters: PerformanceFilters; onApply: (preview: PerformancePreview) => void; onApplyManual?: (value: ManualPerformance) => void; onEditingChange?: (value: boolean) => void; history?: boolean }) {
+export function PerformancePicker({ providers, filters, query, onApply, onApplyManual, onEditingChange, history = false, previewOnly = false, applyOnSelect = false, initialSummary, onDismiss, quietLoading = false, onLoadingChange }: { applyOnSelect?: boolean; onDismiss?: () => void; quietLoading?: boolean; onLoadingChange?: (loading: boolean) => void; previewOnly?: boolean; initialSummary?: PerformanceSummary; query?: string; providers?: CatalogProvidersAccess; filters: PerformanceFilters; onApply: (preview: PerformancePreview) => void; onApplyManual?: (value: ManualPerformance) => void; onEditingChange?: (value: boolean) => void; history?: boolean }) {
   const [storedFilters, setFilters] = useRecoveryField(history ? 'historyPerformanceFilters' : 'performanceFilters', filters)
   const [selected, setSelected] = useRecoveryField(history ? 'historyPerformancePreview' : 'performancePreview', null)
   const [decision, setDecision] = useRecoveryField(history ? 'historyPerformanceDecision' : 'performanceDecision', null)
@@ -30,6 +31,7 @@ export function PerformancePicker({ providers, filters, query, onApply, onApplyM
   useLayoutEffect(() => { readScope.current = scope }, [scope])
   useEffect(() => () => { search.cancel(); preview.cancel() }, [scope, search, preview])
   useEffect(() => { onEditingChange?.(!!selected); return () => onEditingChange?.(false) }, [selected, onEditingChange])
+  useEffect(() => { onLoadingChange?.(loading) }, [loading, onLoadingChange])
   const canSearch = providers?.enabled && !!(filters.artistUuid || filters.artistMbid || filters.venueId)
   const failure = (e: unknown) => { setManual(e instanceof CatalogProvidersError ? e.manual : null); setBusyScope(null); setError(e instanceof Error ? e.message : 'Performance search unavailable. Your draft is unchanged.'); if (e instanceof CatalogProvidersError && e.status === 401) providers?.onUnauthorized(); requestAnimationFrame(() => heading.current?.focus()) }
   const find = (cursor?: string) => {
@@ -61,7 +63,8 @@ export function PerformancePicker({ providers, filters, query, onApply, onApplyM
     </>}
     {effective.period === 'upcoming' && !previewOnly && <p className="hint">Upcoming results include only future-dated performances available from setlist.fm. You can enter missing events manually.</p>}
     {!selected && <PerformanceFeedback loading={loading} error={error} manual={null} />}
-    {selected && <div className="catalog-event-preview" ref={heading} tabIndex={-1}>
+    {selected && applyOnSelect && <ConcertPickStatus loading={loading} quiet={quietLoading} error={error} onRetry={() => choose(selected)} onCancel={dismiss} manualAction={manual && onApplyManual ? () => { onApplyManual(manual); dismiss() } : undefined} />}
+    {selected && !applyOnSelect && <div className="catalog-event-preview" ref={heading} tabIndex={-1}>
       <PerformanceFeedback loading={loading} error={error} manual={manual} onUseManual={manual && onApplyManual ? () => { onApplyManual(manual); dismiss() } : undefined} />
       {!detail && <><p>Selected: {selected.artistName} · {selected.venueName} · {formatDate(selected.date)}</p><Button type="button" isDisabled={!providers?.enabled || loading} onPress={() => choose(selected, false)}>Resume review</Button></>}
       {detail && <><h4>{detail.localEvent?.title ?? detail.artist.values.name}</h4><p>{formatDate(detail.localEvent?.date ?? detail.date)} · {detail.localEvent?.venue?.name ?? detail.venue.values.name}</p><p>{detail.localEvent ? detail.localEvent.artists.map(a => a.name).join(' · ') : detail.artist.values.name}</p><p>{detail.localEvent ? detail.localEvent.tours.map(t => t.name).join(' · ') || 'No Tour' : detail.tour?.values.name ?? detail.tourName ?? 'No Tour information'}</p>

@@ -19,6 +19,7 @@ use App\Http\Data\ProviderTourData;
 use App\Http\Data\ProviderTourSearchData;
 use App\Http\Data\ProviderVenueData;
 use App\Http\Data\SetlistFmSearchQueryData;
+use App\Http\Data\SetlistOverviewData;
 use App\Http\Data\TourCursorScopeData;
 use App\Http\Data\TourValuesData;
 use App\Http\Data\VenueValuesData;
@@ -96,11 +97,19 @@ class SetlistFmDiscovery
         $this->requireApi();
         $scope = $search->cursorScope();
         $position = $this->cursor('api-performances', $scope, $search->cursor);
-        $mbid = $this->artistMbid($search);
+        try {
+            $mbid = $this->artistMbid($search);
+        } catch (ValidationException $unidentified) {
+            if (! is_string($search->artistName)) {
+                throw $unidentified;
+            }
+            $mbid = null;
+        }
+        $artistName = $mbid === null && is_string($search->artistName) ? $search->artistName : null;
         if (is_string($search->venueUrl)) {
             $this->venueUrl(is_string($search->venueId) ? $search->venueId : '', $search->venueUrl);
         }
-        if ($mbid === null && ! is_string($search->venueId)) {
+        if ($mbid === null && $artistName === null && ! is_string($search->venueId)) {
             throw ValidationException::withMessages(['artistMbid' => 'Select an identified Artist or Venue.']);
         }
         if (is_string($search->tourId)) {
@@ -109,7 +118,9 @@ class SetlistFmDiscovery
         $result = app(SetlistFmApi::class)->search(new SetlistFmSearchQueryData(
             p: $position->page,
             artistMbid: $mbid ?? new Optional,
+            artistName: $artistName ?? new Optional,
             venueId: $search->venueId,
+            venueName: is_string($search->venueId) ? new Optional : $search->venueName,
             tourName: $search->tourName,
             year: $search->year,
             countryCode: $search->countryCode,
@@ -126,7 +137,7 @@ class SetlistFmDiscovery
             $row = $rows[$offset++];
             $scanned++;
             $dateKey = sprintf('%04d-%02d-%02d', $row->date->year, $row->date->month, $row->date->day);
-            if (($search->period === 'upcoming' ? $dateKey < now()->format('Y-m-d') : $dateKey > now()->format('Y-m-d')) || is_string($search->date) && $dateKey !== $search->date || is_int($search->year) && $row->date->year !== $search->year || is_string($search->countryCode) && $row->venue->values->countryCode !== $search->countryCode || is_string($search->tourName) && $row->namedTour() !== $search->tourName) {
+            if (($search->period === 'upcoming' ? $dateKey < now()->format('Y-m-d') : $dateKey > now()->format('Y-m-d')) || is_string($search->date) && $dateKey !== $search->date || is_int($search->year) && $row->date->year !== $search->year || is_string($search->countryCode) && $row->venue->values->countryCode !== $search->countryCode || is_string($search->tourName) && $row->namedTour() !== $search->tourName || $artistName !== null && $this->normalizedName($row->artist->values->name) !== $this->normalizedName($artistName)) {
                 continue;
             }
             $haystack = mb_strtolower(Str::ascii(implode(' ', [$row->artist->values->name, $row->venue->values->name, $row->venue->values->city, $row->namedTour() ?? '', $dateKey])));
@@ -147,6 +158,11 @@ class SetlistFmDiscovery
         }
 
         return $this->page($items, $more && $page <= 10 && $scanned < 100 ? $this->next('api-performances', $scope, new ProviderCursorData($page, $offset, $scanned)) : null, true);
+    }
+
+    private function normalizedName(string $name): string
+    {
+        return mb_strtolower(trim(Str::ascii($name)));
     }
 
     public function preview(string $id, string $locator): PerformancePreviewData
@@ -182,7 +198,7 @@ class SetlistFmDiscovery
             venue: $this->attachVenue($value->venue),
             time: $value->time,
             timezone: $value->timezone,
-            selection: $known === null ? $this->proofs->issue('performance', $value) : $locator,
+            selection: $known === null ? $this->proofs->issue('performance', $value->copyWith(setlist: new Optional)) : $locator,
             localEvent: $local,
         );
     }
@@ -221,7 +237,7 @@ class SetlistFmDiscovery
     {
         $localId = EventProviderReference::query()->where($value->ref->tuple())->first()?->event->external_id;
 
-        return new PerformanceSummaryData($value->ref, $value->url, $value->date, $value->artist->values->name, $value->venue->values->name, $value->venue->values->city, $localId, $locator);
+        return new PerformanceSummaryData($value->ref, $value->url, $value->date, $value->artist->values->name, $value->venue->values->name, $value->venue->values->city, $localId, $locator, $value->setlist instanceof SetlistOverviewData ? $value->setlist : null);
     }
 
     public function attachTour(ProviderTourData $value): ProviderTourData

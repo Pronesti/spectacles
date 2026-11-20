@@ -5,11 +5,13 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import react from '@vitejs/plugin-react'
 import { createServer } from 'vite'
-let server, CreationResults, WizardArtistStep, WizardTourStep, ConcertWizard, EntityAutocomplete, ArtistDraftFields, SongDraftFields, WizardEventStep, WizardSetlistStep, createWizard
+let server, EventSuggestions, ConcertPickStatus, reopenWizardEvent, CreationResults, WizardArtistStep, WizardTourStep, ConcertWizard, EntityAutocomplete, ArtistDraftFields, SongDraftFields, WizardEventStep, WizardSetlistStep, createWizard
 const catalog = { enabled: false, sessionKey: 'guest', client: { search: async () => { throw new Error('No SSR fetch') }, event: async () => { throw new Error('No SSR fetch') } }, onUnauthorized: () => {} }
 before(async () => {
   server = await createServer({ root: fileURLToPath(new URL('..', import.meta.url)), configFile: false, cacheDir: fileURLToPath(new URL('../node_modules/.cache/wizard-ui-tests', import.meta.url)), plugins: [react()], server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
-  ;({ createWizard } = await server.ssrLoadModule('/src/concertWizard.ts'))
+  ;({ createWizard, reopenWizardEvent } = await server.ssrLoadModule('/src/concertWizard.ts'))
+  ;({ ConcertPickStatus } = await server.ssrLoadModule('/src/components/ConcertPickStatus.tsx'))
+  ;({ EventSuggestions } = await server.ssrLoadModule('/src/components/EventSuggestions.tsx'))
   ;({ CreationResults } = await server.ssrLoadModule('/src/components/CreationSearchCombobox.tsx'))
   ;({ WizardArtistStep } = await server.ssrLoadModule('/src/components/WizardArtistStep.tsx'))
   ;({ WizardTourStep } = await server.ssrLoadModule('/src/components/WizardTourStep.tsx'))
@@ -119,8 +121,8 @@ test('creation hides selected Tour search and unifies Event/Venue providers with
   assert.doesNotMatch(tour, /<select|Tour name on setlist.fm/)
   assert.match(tour, /Selected Tour/); assert.match(tour, /Change/)
   const event = render(WizardEventStep, props)
-  assert.equal((event.match(/role="combobox"/g) ?? []).length, 2)
-  assert.doesNotMatch(event, /Performance search|Search MusicBrainz Places<input|<label>Venue<select/)
+  assert.equal((event.match(/role="combobox"/g) ?? []).length, 1)
+  assert.doesNotMatch(event, /Search event or performance…|Performance search|Search MusicBrainz Places<input|<label>Venue<select/)
   assert.doesNotMatch(event, /Search setlist.fm|Search MusicBrainz Places|Search MusicBrainz/)
 })
 
@@ -152,10 +154,10 @@ test('creation selectors share React Aria and retain their labels and closed ini
   assert.match(tour, /placeholder="Search tour…"/)
   assert.match(tour, /data-rac=""/)
   const event = render(WizardEventStep, props)
-  for (const label of ['Search venue…', 'Search event or performance…']) assert.ok(event.includes(label))
-  assert.equal((event.match(/role="combobox"/g) ?? []).length, 2)
+  assert.ok(event.includes('Search venue…'))
+  assert.equal((event.match(/role="combobox"/g) ?? []).length, 1)
   const searchInputs = (event.match(/<input\b[^>]*>/g) ?? []).filter(input => input.includes('role="combobox"'))
-  assert.equal(searchInputs.length, 2)
+  assert.equal(searchInputs.length, 1)
   for (const input of searchInputs) assert.match(input, /aria-expanded="false"/)
   assert.match(event, /data-rac=""/)
 })
@@ -202,7 +204,7 @@ test('fetched and existing Events show their summary and personal fields without
     const state = createWizard()
     state.draft.artists = [{name:'Saved Artist', catalogId:'00000000-0000-4000-8000-000000000021'}]
     state.draft.concert.title = 'Selected performance'
-    state.draft.dateText = '2026-11-07'
+    state.draft.dateText = '2099-11-07'
     const venue = {id:'00000000-0000-4000-8000-000000000022',name:'Fetched Venue',city:'City',lat:null,lng:null,neighborhood:''}
     state.draft.concert.venueId=venue.id
     if(source==='catalog') state.draft.eventId='00000000-0000-4000-8000-000000000023'
@@ -223,9 +225,27 @@ test('Event reselection has no keep action, overwrite confirmation, or old manua
  state.draft.eventChoicePending=true
  state.draft.concert.title='Previous event'
  const html=render(WizardEventStep,{state,venues:[],catalog,musicbrainz,onChange(){},onEditingChange(){}})
- assert.match(html,/Search event or performance…/)
- assert.doesNotMatch(html,/Keep selected Event|Changing these details creates a new Event|Add concert details|Search venue…/)
+ assert.doesNotMatch(html,/Search event or performance…|Keep selected Event|Changing these details creates a new Event|Add concert details|Previous event/)
  assert.match(html,/Notes/)
+})
+
+
+test('a restored pending Event choice reopens the date and venue fields instead of blocking Continue', () => {
+ const state=createWizard()
+ state.draft.eventChoicePending=true
+ state.draft.eventId='00000000-0000-4000-8000-000000000031'
+ state.draft.concert.title='Previous event'
+ const reopened=reopenWizardEvent(state)
+ assert.equal(reopened.draft.eventChoicePending,undefined);assert.equal(reopened.draft.eventId,undefined);assert.equal(reopened.draft.concert.title,'')
+ const html=render(WizardEventStep,{state:reopened,venues:[],catalog,musicbrainz,onChange(){},onEditingChange(){}})
+ assert.match(html,/event-date-label/);assert.match(html,/Search venue…/)
+})
+
+
+test('past concerts hide Interested and upcoming concerts show both attendance flags', () => {
+ const render_=dateText=>{const state=createWizard();state.draft.artists=[{name:'Artist',catalogId:null}];state.draft.dateText=dateText;return render(WizardEventStep,{state,venues:[],catalog,musicbrainz,onChange(){},onEditingChange(){}})}
+ const past=render_('2001-05-04');assert.doesNotMatch(past,/Interested/);assert.match(past,/Tickets bought/)
+ const upcoming=render_('2099-05-04');assert.match(upcoming,/Interested/);assert.match(upcoming,/Tickets bought/)
 })
 
 
@@ -236,4 +256,20 @@ test('manual Event replaces search with a selected summary and accessible edit a
  assert.match(html,/aria-label="Edit Event name"/);assert.match(html,/aria-label="Clear Event"/)
  assert.match(html,/event-date-label/);assert.match(html,/value="2026-11-07"/)
  assert.doesNotMatch(html,/Search event or performance…|Concert title|Date precision|More details|Local time|Timezone/)
+})
+
+
+test('a picked concert shows a spinner while loading and a short retryable error without source internals', () => {
+ const loading=render(ConcertPickStatus,{loading:true,error:'',onRetry(){},onCancel(){}})
+ assert.match(loading,/role="status"/);assert.match(loading,/class="spinner"/);assert.match(loading,/Loading concert details…/)
+ const failed=render(ConcertPickStatus,{loading:false,error:'The source is busy.',onRetry(){},onCancel(){}})
+ assert.match(failed,/role="alert"/);assert.match(failed,/Try again/);assert.match(failed,/Cancel/)
+ assert.doesNotMatch(failed,/Selected:|Resume review|Source: setlist.fm|Dismiss preview|Use available details/)
+ assert.equal(render(ConcertPickStatus,{loading:true,quiet:true,error:'',onRetry(){},onCancel(){}}),'')
+})
+
+
+test('event suggestions stay collapsed and hidden from assistive technology until options arrive', () => {
+ const html=render(EventSuggestions,{criteria:{date:'2024-02-20',artistName:'Artist'},catalog,onPick(){}})
+ assert.match(html,/class="event-suggestions-reveal"[^>]*inert=""[^>]*aria-hidden="true"/);assert.doesNotMatch(html,/data-open|<li/)
 })

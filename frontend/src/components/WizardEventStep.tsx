@@ -3,11 +3,15 @@ import { Button, DateField, DateInput, DateSegment, Label } from 'react-aria-com
 import { parseDate } from '@internationalized/date'
 import { discoveryQuery } from '../discoveryQuery'
 import { RecoveredSearch } from './RecoveredSearch'
+import { EventSuggestions } from './EventSuggestions'
 import { useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import type { Concert } from '../domain'
-import { adoptWizardEvent, detachWizardEvent, keepWizardEvent, beginWizardEventChange, selectManualWizardEvent } from '../concertWizard'
+import { adoptWizardEvent, concertTiming, detachWizardEvent, keepWizardEvent, reopenWizardEvent, withAttendanceDefaults } from '../concertWizard'
+import type { WizardState } from '../concertWizard'
 import type { WizardStepProps } from './wizardTypes'
 import { Icon } from './Icon'
+import { DateBlock } from './DateBlock'
+import { formatDateText, fromKey } from '../domain'
 import { CreationSearch } from './CreationSearch'
 import { CreationSelection } from './CreationSelection'
 import { EventCatalogPicker } from './EventCatalogPicker'
@@ -18,23 +22,24 @@ import { ConcertRecoveryContext, useRecoveryField } from './ConcertRecovery'
 import { applyPerformance, applyManualPerformance, applyProviderVenue, applyLocalVenue, providerArtistScopes } from '../providerDraft'
 import type { PerformanceSummary, VenueSuggestion, VenueValues } from '../catalogProviders'
 import type { CreationMatch } from '../creationSearch'
+import { describeCreationMatch } from '../creationSearch'
 import { CatalogProvidersError } from '../catalogProvidersApi'
 import { createLatestRead } from '../catalogApi'
 function dateFieldValue(value: string) {
   try { return value ? parseDate(value) : null } catch { return null }
 }
-export function WizardEventStep({ state, onChange, onEditingChange, catalog, musicbrainz, providers, venues, continueAction }: WizardStepProps) {
+export function WizardEventStep({ state, onChange: commit, onEditingChange, catalog, musicbrainz, providers, venues, continueAction }: WizardStepProps) {
   const latestState = useRef(state)
   useLayoutEffect(() => { latestState.current = state }, [state])
+  const onChange = (next: WizardState) => commit(withAttendanceDefaults(latestState.current, next))
   const draft = state.draft, recovery = useContext(ConcertRecoveryContext)
   const [localEditing, setLocalEditing] = useState(false), [performanceEditing, setPerformanceEditing] = useState(false), [legacyEditing, setLegacyEditing] = useState(false)
   const [localPick, setLocalPick] = useState<string>(), [performancePick, setPerformancePick] = useState<PerformanceSummary>()
+  const [pickedKey, setPickedKey] = useState<string>(), [pickLoading, setPickLoading] = useState(false)
   const [venueQuery, setVenueQuery] = useRecoveryField('venueQuery', '')
   const [placeQuery, setPlaceQuery] = useRecoveryField('placeQuery', '')
-  const [eventQuery, setEventQuery] = useRecoveryField('eventQuery', '')
-  const [performanceFilters, setPerformanceFilters] = useRecoveryField('performanceFilters', { period: 'past' })
   const [venueEditor, setVenueEditor] = useRecoveryField('venueEditor', null)
-  const eventSearch = discoveryQuery(eventQuery, performanceFilters.q ?? ''), venueSearch = discoveryQuery(venueQuery, placeQuery)
+  const venueSearch = discoveryQuery(venueQuery, placeQuery)
   const [changingVenue, setChangingVenue] = useState(false), [editingEventName, setEditingEventName] = useState(false)
   const eventNameInput = useRef<HTMLInputElement>(null)
   useEffect(() => { if (editingEventName) eventNameInput.current?.focus() }, [editingEventName])
@@ -42,13 +47,15 @@ export function WizardEventStep({ state, onChange, onEditingChange, catalog, mus
   const [placeBusy, setPlaceBusy] = useState(false), [placeError, setPlaceError] = useState(''), [latest] = useState(createLatestRead)
   const recoveredEditor = recovery?.controller.snapshot.fields.venueEditor ?? venueEditor
   const artist = draft.artists.length === 1 ? providerArtistScopes(state)[0]?.scope : undefined
-  const sourceTour = draft.tours.length === 1 && draft.tours[0].draft?.ref?.provider === 'setlist_fm' ? draft.tours[0] : null
   const sourceLocked = !!(draft.eventId || draft.providerEvent), reviewing = localEditing || performanceEditing || legacyEditing || !!recoveredEditor && !sourceLocked || placeBusy
-  const manualSelected = !sourceLocked && !changingEvent && (!!draft.manualEvent || !!draft.concert.title)
-  const performance = { period: performanceFilters.period ?? 'past', ...artist, ...(sourceTour?.draft?.ref ? { tourId: sourceTour.draft.ref.externalId, tourName: sourceTour.name } : state.draft.tours.length === 1 && !state.draft.tours[0].catalogId ? { tourName: state.draft.tours[0].name } : {}) }
-  useEffect(() => { onEditingChange(reviewing || changingEvent); return () => onEditingChange(false) }, [reviewing, changingEvent, onEditingChange])
+  const manualSelected = !sourceLocked && !changingEvent && !!draft.concert.title
+  const exactDate = draft.precision === 'exact' ? draft.dateText : '', timing = concertTiming(exactDate)
+  const performance = { period: timing ?? 'past', ...artist, ...(draft.tours.length === 1 ? { tourName: draft.tours[0].name } : {}) }
+  useEffect(() => { onEditingChange(reviewing); return () => onEditingChange(false) }, [reviewing, onEditingChange])
+  useEffect(() => { if (changingEvent) commit(reopenWizardEvent(latestState.current)) }, [changingEvent, commit])
   useEffect(() => () => latest.cancel(), [latest, providers?.sessionKey, providers?.enabled])
   const setDraft = (patch: Partial<typeof draft>) => onChange({ ...state, draft: { ...draft, ...patch } })
+  const clearEventName = () => { setEditingEventName(false); onChange(reopenWizardEvent(state)) }
   const field = <K extends keyof Concert,>(key: K, value: Concert[K]) => setDraft({ concert: { ...draft.concert, [key]: value } })
   const currentVenue = draft.pendingVenue ?? venues.find(v => v.id === draft.concert.venueId)
   const choosePlace = (candidate: VenueSuggestion) => {
@@ -71,9 +78,11 @@ export function WizardEventStep({ state, onChange, onEditingChange, catalog, mus
     return next
   })
   const selectEvent = (option: CreationMatch) => {
+    setPickedKey(describeCreationMatch(option).key)
     if (option.type === 'local' && option.kind === 'events') { setLocalPick(option.row.id); setPerformancePick(undefined) }
     if (option.type === 'performance') { setPerformancePick(option.candidate); setLocalPick(undefined) }
   }
+  const artistName = draft.artists.length === 1 ? draft.artists[0].name : ''
   const selectedVenueName = currentVenue?.name || (draft.concert.venueId === 'new' ? draft.venueName : '')
   if (draft.lineupReview?.event) return <div className="creation-step creation-event-step">
     <p className="creation-context">{draft.artists.map(artist => artist.name).join(' · ')}{draft.tours.length ? ` · ${draft.tours.map(tour => tour.name).join(' · ')}` : ''}</p>
@@ -82,22 +91,15 @@ export function WizardEventStep({ state, onChange, onEditingChange, catalog, mus
   </div>
   return <div className="creation-step creation-event-step">
     <p className="creation-context">{draft.artists.map(a => a.name).join(' · ')}{draft.tours.length > 0 ? ` · ${draft.tours.map(t => t.name).join(' · ')}` : ''}</p>
-    {!sourceLocked && !manualSelected && <p className="creation-intro">Find your concert, or add the details yourself.</p>}
-    {sourceLocked && !changingEvent && <CreationSelection label="Event / performance" name={draft.concert.title || draft.artists[0]?.name || 'Selected Event'} detail={`${draft.dateText || 'Date to confirm'} · ${selectedVenueName || 'Venue to confirm'}`} onChange={() => onChange(beginWizardEventChange(state))} />}
+    {!sourceLocked && !manualSelected && <p className="creation-intro">Add the date and venue. Matching concerts appear below.</p>}
+    {sourceLocked && !changingEvent && <CreationSelection className="resolved-event" label="Event / performance" name={draft.concert.title || draft.artists[0]?.name || 'Selected Event'} leading={draft.precision === 'exact' && draft.dateText ? <DateBlock date={fromKey(draft.dateText)} timing={timing} /> : undefined} detail={<><span className="resolved-line">{formatDateText(draft.dateText)}</span><span className="resolved-line"><Icon name="pin" size={13} />{[selectedVenueName || 'Venue to confirm', currentVenue?.city].filter(Boolean).join(' · ')}</span>{draft.tours.length > 0 && <span className="resolved-line"><Icon name="music" size={13} />{draft.tours.map(tour => tour.name).join(' · ')}</span>}<span className="event-suggestion-tags"><span className="source-chip">{draft.providerEvent ? 'From setlist.fm' : 'From your catalog'}</span></span></>} onChange={clearEventName} />}
     {manualSelected && <div className="manual-event-selection">
       <CreationSelection label="Event / performance" name={draft.concert.title || draft.artists[0]?.name || 'New Event'} detail="Manual entry" actions={<>
         <Button type="button" className="icon-button" aria-label={editingEventName ? 'Finish editing Event name' : 'Edit Event name'} aria-expanded={editingEventName} onPress={() => setEditingEventName(!editingEventName)}><Icon name="edit" size={18} /></Button>
-        <Button type="button" className="icon-button" aria-label="Clear Event" onPress={() => { setEditingEventName(false); onChange(beginWizardEventChange(state)) }}><Icon name="close" size={18} /></Button>
+        <Button type="button" className="icon-button" aria-label="Clear Event" onPress={clearEventName}><Icon name="close" size={18} /></Button>
       </>} />
       {editingEventName && <label>Event name<input ref={eventNameInput} maxLength={255} value={draft.concert.title} onChange={event => field('title', event.target.value)} /></label>}
     </div>}
-    <InteractionFieldset disabled={reviewing} className="wizard-shared-fields">
-      {(!sourceLocked && !manualSelected || changingEvent) && <><CreationSearch kind="events" label="Event or performance" query={eventSearch.value} onQuery={setEventQuery} catalog={catalog} musicbrainz={musicbrainz} providers={providers} performance={performance} onPick={selectEvent} onCreate={() => { setEditingEventName(false); onChange(selectManualWizardEvent(state, eventSearch.value)) }} />
-      <RecoveredSearch value={eventSearch.alternative} onUse={() => { setEventQuery(performanceFilters.q ?? ''); setPerformanceFilters({ ...performanceFilters, q: '' }) }} />
-      </>}
-    </InteractionFieldset>
-    <EventCatalogPicker applyOnSelect hideSearch requestedId={localPick} onDismiss={() => setLocalPick(undefined)} recoverDraft musicbrainz={musicbrainz} catalog={catalog} onEditingChange={setLocalEditing} onUse={event => { onChange(adoptWizardEvent(latestState.current, event, venues)); setLocalPick(undefined) }} />
-    <PerformancePicker applyOnSelect previewOnly initialSummary={performancePick} onDismiss={() => setPerformancePick(undefined)} providers={providers} filters={performance} query={eventSearch.value} onApply={preview => { onChange(applyPerformance(latestState.current, preview, venues)); setPerformancePick(undefined) }} onApplyManual={manual => { onChange(applyManualPerformance(latestState.current, manual)); setPerformancePick(undefined) }} onEditingChange={setPerformanceEditing} />
     {recovery?.controller.snapshot.fields.historyPerformancePreview && <details open><summary>Finish previous performance review</summary><PerformancePicker previewOnly history providers={providers} filters={recovery.controller.snapshot.fields.historyPerformanceFilters ?? { period: 'past' }} onApply={preview => onChange(applyPerformance(latestState.current, preview, venues))} onApplyManual={manual => onChange(applyManualPerformance(latestState.current, manual))} onEditingChange={setLegacyEditing} /></details>}
     {!sourceLocked && !changingEvent && <InteractionFieldset disabled={reviewing} className="manual-event-date wizard-shared-fields">
       <DateField className="event-date-label" isRequired isDisabled={reviewing} minValue={parseDate('0001-01-01')} maxValue={parseDate('9999-12-31')} value={dateFieldValue(draft.precision === 'exact' ? draft.dateText : '')} onChange={value => setDraft({ precision: 'exact', dateText: value?.toString() ?? '' })}>
@@ -113,9 +115,12 @@ export function WizardEventStep({ state, onChange, onEditingChange, catalog, mus
     </InteractionFieldset>
     {placeBusy && <p role="status">Loading Venue details…</p>}{placeError && <p role="alert">{placeError}</p>}
     {recoveredEditor && <VenueDraftFields onConfirm={confirmVenue} onCancel={() => { setVenueEditor(null); setChangingVenue(false) }} />}
+    {artistName && <EventSuggestions disabled={reviewing} pendingKey={pickLoading && (localPick || performancePick) ? pickedKey : undefined} catalog={catalog} providers={providers} criteria={{ date: exactDate, artist, artistName, ...(draft.tours.length === 1 ? { tourName: draft.tours[0].name } : {}), ...(currentVenue?.catalogId ? { venueCatalogId: currentVenue.catalogId } : {}), ...(selectedVenueName ? { venueName: selectedVenueName } : {}) }} onPick={selectEvent} />}
     </>}
+    <EventCatalogPicker applyOnSelect hideSearch requestedId={localPick} onDismiss={() => setLocalPick(undefined)} quietLoading={!!localPick} onLoadingChange={setPickLoading} recoverDraft musicbrainz={musicbrainz} catalog={catalog} onEditingChange={setLocalEditing} onUse={event => { onChange(adoptWizardEvent(latestState.current, event, venues)); setLocalPick(undefined) }} />
+    <PerformancePicker applyOnSelect previewOnly initialSummary={performancePick} onDismiss={() => setPerformancePick(undefined)} quietLoading={!!performancePick} onLoadingChange={setPickLoading} providers={providers} filters={performance} query="" onApply={preview => { onChange(applyPerformance(latestState.current, preview, venues)); setPerformancePick(undefined) }} onApplyManual={manual => { onChange(applyManualPerformance(latestState.current, manual)); setPerformancePick(undefined) }} onEditingChange={setPerformanceEditing} />
 
-    <div className="flag-fields"><label><input type="checkbox" checked={draft.concert.interested} onChange={e => field('interested', e.target.checked)} /><Icon name="heart" size={18} />Interested</label><label><input type="checkbox" checked={draft.concert.ticketsBought} onChange={e => field('ticketsBought', e.target.checked)} /><Icon name="ticket" size={18} />Tickets bought</label></div>
+    <div className="flag-fields">{timing !== 'past' && <label><input type="checkbox" checked={draft.concert.interested} onChange={e => field('interested', e.target.checked)} /><Icon name="heart" size={18} />Interested</label>}<label><input type="checkbox" checked={draft.concert.ticketsBought} onChange={e => field('ticketsBought', e.target.checked)} /><Icon name="ticket" size={18} />Tickets bought</label></div>
     <label>Notes <span className="optional">optional</span><textarea rows={3} maxLength={2000} value={draft.concert.notes} onChange={e => field('notes', e.target.value)} /></label>
   </div>
 }

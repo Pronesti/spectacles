@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {searchCreation,describeCreationMatch,mergeCreationMatches} from '../src/creationSearch.ts'
+import {searchCreation,describeCreationMatch,mergeCreationMatches,suggestEvents,eventSuggestionView,describeSetlist} from '../src/creationSearch.ts'
 import {creationStepError} from '../src/creationPolicy.ts'
 import {createWizard} from '../src/concertWizard.ts'
 import {performance,venue} from './provider-fixtures.mjs'
@@ -87,4 +87,49 @@ test('creation cardinality blocks empty Artist, multiple restored choices and mi
  s.draft.artists=[{name:'A',catalogId:null}];assert.equal(creationStepError(s,'artist'),null);assert.equal(creationStepError(s,'tour'),null)
  s.draft.tours=[{name:'One',catalogId:null},{name:'Two',catalogId:null}];const before=structuredClone(s);assert.match(creationStepError(s,'tour'),/at most one/);assert.deepEqual(s,before)
  s.draft.tours=[];assert.match(creationStepError(s,'event'),/Venue/);s.draft.concert.venueId='00000000-0000-4000-8000-000000000001';assert.equal(creationStepError(s,'event'),null)
+})
+test('event suggestions query saved Events and setlist.fm with the artist, tour, date and venue',async()=>{
+ const row={id:'saved-event',title:'Saved event',date:{year:2024,month:2,day:20},venue:null}
+ const {options,calls}=setup('events',page([row]))
+ const items=await suggestEvents(options,{date:'2024-02-20',artist:{artistMbid:performance.artist.ref.externalId},artistName:'The Beatles',tourName:'Tour',venueCatalogId:'venue-uuid',venueName:'Hollywood Bowl'},signal(),'2026-11-20')
+ assert.deepEqual(calls[0],['local','events',{artist_mbid:performance.artist.ref.externalId,year:2024,month:2,day:20,venue_uuid:'venue-uuid'},1,20])
+ assert.deepEqual(calls[1],['performances',{period:'past',date:'2024-02-20',artistMbid:performance.artist.ref.externalId,artistName:'The Beatles',tourName:'Tour',venueName:'Hollywood Bowl'}])
+ assert.deepEqual(items.map(x=>x.type),['local','performance'])
+})
+test('event suggestions for a manual artist search by name and an upcoming date asks for upcoming shows',async()=>{
+ const {options,calls}=setup('events')
+ await suggestEvents(options,{date:'2026-12-01',artistName:'Manual Artist'},signal(),'2026-11-20')
+ assert.equal(calls[0][2].q,'Manual Artist');assert.deepEqual(calls[1][1],{period:'upcoming',date:'2026-12-01',artistName:'Manual Artist'})
+})
+test('event suggestions wait for an exact date and stay empty when a source fails',async()=>{
+ const {options,calls}=setup('events')
+ assert.deepEqual(await suggestEvents(options,{date:'',artistName:'Artist'},signal(),'2026-11-20'),[]);assert.equal(calls.length,0)
+ options.catalog.client.search=async()=>{const e=Error('expired');e.status=401;throw e}
+ options.providers.client.performances=async()=>{throw Error('Source unavailable')}
+ assert.deepEqual(await suggestEvents(options,{date:'2024-02-20',artistName:'Artist'},signal(),'2026-11-20'),[]);assert.deepEqual(calls,['unauthorized'])
+})
+test('event suggestions drop the tour and venue filters when they leave no match',async()=>{
+ const {options,calls}=setup('events')
+ options.providers.client.performances=async filters=>{calls.push(['performances',filters]);return {items:filters.venueName?[]:[performance],partial:false,nextCursor:null}}
+ const items=await suggestEvents(options,{date:'2024-02-20',artistName:'The Beatles',tourName:'Tour',venueCatalogId:'venue-uuid',venueName:'Bowl'},signal(),'2026-11-20')
+ assert.deepEqual(calls.filter(c=>c[0]==='local').map(c=>c[2].venue_uuid),['venue-uuid',undefined])
+ assert.deepEqual(calls.filter(c=>c[0]==='performances').map(c=>[c[1].tourName,c[1].venueName]),[['Tour','Bowl'],[undefined,undefined]])
+ assert.equal(items[0].candidate,performance)
+})
+test('event suggestions mark a match at the chosen venue by catalog identity or by name',()=>{
+ const row={id:'saved-event',title:'Saved event',date:{year:2024,month:2,day:20},venue:{id:'venue-uuid',name:'Other name',city:'City'}}
+ assert.equal(eventSuggestionView({type:'local',kind:'events',row},{venueCatalogId:'venue-uuid'}).sameVenue,true)
+ assert.equal(eventSuggestionView({type:'local',kind:'events',row},{venueCatalogId:'another'}).sameVenue,false)
+ const online={type:'performance',candidate:{...performance,venueName:'The Movistar Aréna'}}
+ assert.equal(eventSuggestionView(online,{venueName:'movistar arena'}).sameVenue,true)
+ assert.equal(eventSuggestionView(online,{venueName:'Luna Park'}).sameVenue,false)
+ assert.equal(eventSuggestionView(online,{}).sameVenue,false)
+})
+test('setlist.fm suggestions describe the setlist found for that day',()=>{
+ assert.equal(describeSetlist({songCount:21,openingSong:'Twist and Shout',closingSong:'Long Tall Sally'}),'21 songs, opening with “Twist and Shout” and closing with “Long Tall Sally”')
+ assert.equal(describeSetlist({songCount:1,openingSong:'Yesterday',closingSong:null}),'1 song, opening with “Yesterday”')
+ assert.equal(describeSetlist({songCount:4,openingSong:null,closingSong:null}),'Setlist of 4 songs')
+ assert.equal(describeSetlist({songCount:0,openingSong:null,closingSong:null}),'No setlist posted yet')
+ assert.equal(describeSetlist(null),null)
+ assert.equal(eventSuggestionView({type:'performance',candidate:{...performance,setlist:{songCount:0,openingSong:null,closingSong:null}}},{}).setlist,'No setlist posted yet')
 })

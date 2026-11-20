@@ -3,10 +3,12 @@ import type { CatalogFilters } from './catalogApi.ts'
 import type { CatalogAccess } from './components/CatalogPicker.tsx'
 import type { MusicBrainzAccess } from './components/EntityAutocomplete.tsx'
 import type { CatalogProvidersAccess } from './catalogProvidersApi.ts'
-import type { ArtistScope, PerformanceFilters, PerformanceSummary, TourSearchSuggestion, VenueSuggestion } from './catalogProviders.ts'
+import type { ArtistScope, PerformanceFilters, PerformanceSummary, SetlistOverview, TourSearchSuggestion, VenueSuggestion } from './catalogProviders.ts'
 import type { MusicBrainzCandidate } from './musicbrainz.ts'
 import { tourSuggestionKey } from './catalogProviders.ts'
-import { formatDate } from './domain.ts'
+import { formatDate, todayKey } from './domain.ts'
+import type { EventDate } from './domain.ts'
+import { concertTiming } from './concertWizard.ts'
 export type CreationKind = 'artists' | 'tours' | 'venues' | 'events'
 export type CreationMatch = { [K in CreationKind]: { type: 'local'; kind: K; row: CatalogByKind[K] } }[CreationKind]
   | { type: 'musicbrainz'; candidate: MusicBrainzCandidate }
@@ -64,4 +66,44 @@ export async function searchCreation(options: CreationSearch, query: string, sig
   }
   result.items = mergeCreationMatches(result.items)
   return result
+}
+export type EventCriteria = { date: string; artist?: ArtistScope; artistName: string; tourName?: string; venueCatalogId?: string; venueName?: string }
+export async function suggestEvents(options: Pick<CreationSearch, 'catalog' | 'providers'>, criteria: EventCriteria, signal: AbortSignal, today = todayKey()): Promise<CreationMatch[]> {
+  const timing = concertTiming(criteria.date, today), artistName = criteria.artistName.trim()
+  if (!timing || !artistName || !options.catalog.enabled || signal.aborted) return []
+  const [year, month, day] = criteria.date.split('-').map(Number)
+  const artistFilter: CatalogFilters = criteria.artist?.artistUuid ? { artist_uuid: criteria.artist.artistUuid } : criteria.artist?.artistMbid ? { artist_mbid: criteria.artist.artistMbid } : { q: artistName }
+  const narrowed = async (read: (narrow: boolean) => Promise<CreationMatch[]>, narrowable: boolean) => { const items = await read(narrowable); return items.length || !narrowable || signal.aborted ? items : read(false) }
+  const savedEvents = (narrow: boolean) => options.catalog.client.search('events', { ...artistFilter, year, month, day, ...(narrow && criteria.venueCatalogId ? { venue_uuid: criteria.venueCatalogId } : {}) }, 1, signal, 20).then(page => page.items.map(row => ({ type: 'local', kind: 'events', row }) as CreationMatch))
+  const reads: Promise<CreationMatch[]>[] = [narrowed(savedEvents, !!criteria.venueCatalogId)]
+  const providers = options.providers
+  const performances = (narrow: boolean) => providers!.client.performances({ period: timing, date: criteria.date, ...criteria.artist, artistName, ...(narrow && criteria.tourName ? { tourName: criteria.tourName } : {}), ...(narrow && criteria.venueName ? { venueName: criteria.venueName } : {}) }, signal).then(page => page.items.map(candidate => ({ type: 'performance', candidate }) as CreationMatch))
+  if (providers?.enabled) reads.push(narrowed(performances, !!(criteria.tourName || criteria.venueName)))
+  const settled = await Promise.allSettled(reads)
+  if (signal.aborted) return []
+  const items: CreationMatch[] = []
+  settled.forEach((read, index) => {
+    if (read.status === 'fulfilled') items.push(...read.value)
+    else if (read.reason?.status === 401) { if (index === 0) options.catalog.onUnauthorized(); else providers?.onUnauthorized() }
+  })
+  return mergeCreationMatches(items)
+}
+export type EventSuggestionView = { key: string; title: string; date: EventDate; venue: string; city: string; source: string; sameVenue: boolean; setlist: string | null }
+export function describeSetlist(setlist: SetlistOverview | null | undefined): string | null {
+  if (!setlist) return null
+  if (!setlist.songCount) return 'No setlist posted yet'
+  const count = setlist.songCount === 1 ? '1 song' : `${setlist.songCount} songs`
+  if (!setlist.openingSong) return `Setlist of ${count}`
+  return setlist.closingSong ? `${count}, opening with “${setlist.openingSong}” and closing with “${setlist.closingSong}”` : `${count}, opening with “${setlist.openingSong}”`
+}
+const comparableName = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^the\s+/, '').trim()
+export function eventSuggestionView(match: CreationMatch, criteria: Pick<EventCriteria, 'venueCatalogId' | 'venueName'>): EventSuggestionView {
+  const key = describeCreationMatch(match).key
+  const sameName = (venue: string) => !!criteria.venueName && !!venue && comparableName(venue) === comparableName(criteria.venueName)
+  if (match.type === 'local' && match.kind === 'events') {
+    const venue = match.row.venue
+    return { key, title: match.row.title, date: match.row.date, venue: venue?.name ?? '', city: venue?.city ?? '', source: 'In your catalog', sameVenue: !!venue && (venue.id === criteria.venueCatalogId || sameName(venue.name)), setlist: null }
+  }
+  if (match.type === 'performance') { const c = match.candidate; return { key, title: c.artistName, date: c.date, venue: c.venueName, city: c.city, source: 'setlist.fm', sameVenue: sameName(c.venueName), setlist: describeSetlist(c.setlist) } }
+  throw new Error('Only Events can be suggested.')
 }

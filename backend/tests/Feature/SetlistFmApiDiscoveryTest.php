@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Data\ProviderRefData;
+use App\Models\Artist;
 use App\Models\Event;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -75,7 +76,7 @@ class SetlistFmApiDiscoveryTest extends TestCase
     {
         $this->fakeSearch([SetlistFmApiTest::performance()]);
         $row = $this->arrayAt($this->get($this->searchUrl())->assertOk()->json('data.0'));
-        expect(array_keys($row))->toBe(['ref', 'url', 'date', 'artistName', 'venueName', 'city', 'localEventId', 'locator']);
+        expect(array_keys($row))->toBe(['ref', 'url', 'date', 'artistName', 'venueName', 'city', 'localEventId', 'locator', 'setlist']);
         $preview = $this->arrayAt($this->get($this->previewUrl($row))->assertOk()->json('data.0'));
         expect(array_keys($preview))->toBe(['ref', 'url', 'date', 'artistName', 'venueName', 'city', 'localEventId', 'locator', 'artist', 'tour', 'tourName', 'venue', 'time', 'timezone', 'selection', 'localEvent'])
             ->and(array_keys($this->arrayAt($preview, 'artist')))->toBe(['ref', 'values', 'url', 'selection', 'localId'])
@@ -96,6 +97,50 @@ class SetlistFmApiDiscoveryTest extends TestCase
         $this->fakeSearch([SetlistFmApiTest::performance()]);
         $this->get($this->searchUrl(['date' => '1964-08-23', 'year' => 1964, 'countryCode' => 'US', 'venueId' => '6bd6ca6e']))->assertOk()->assertJsonCount(1, 'data');
         ProviderHttp::assertSent(fn (RecordedRequest $r): bool => $r['date'] === '23-08-1964' && $r['year'] == 1964 && $r['countryCode'] === 'US' && $r['venueId'] === '6bd6ca6e');
+    }
+
+    public function test_unidentified_artist_searches_by_name_and_venue_name_and_keeps_only_that_artist(): void
+    {
+        $tribute = SetlistFmApiTest::performance(['id' => 'tribute', 'url' => 'https://www.setlist.fm/setlist/the-beatles-revival/1964/hollywood-bowl-hollywood-ca-tribute.html', 'artist' => ['mbid' => '11111111-2222-4333-8444-555555555555', 'name' => 'The Beatles Revival']]);
+        $this->fakeSearch([SetlistFmApiTest::performance(), $tribute], 2);
+        $this->get('/api/v1/providers/setlistfm/performances?'.http_build_query(['period' => 'past', 'artistName' => 'the beatles', 'venueName' => 'Hollywood Bowl']))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.ref.externalId', '63de4613');
+        ProviderHttp::assertSent(fn (RecordedRequest $r): bool => $r['artistName'] === 'the beatles' && $r['venueName'] === 'Hollywood Bowl' && ! isset($r['artistMbid']));
+    }
+
+    public function test_saved_artist_without_musicbrainz_identity_falls_back_to_its_name(): void
+    {
+        $this->fakeSearch([SetlistFmApiTest::performance()]);
+        $artist = Artist::factory()->create(['name' => 'The Beatles']);
+        $this->get('/api/v1/providers/setlistfm/performances?'.http_build_query(['period' => 'past', 'artistUuid' => $artist->external_id]))->assertUnprocessable()->assertJsonValidationErrors('artistUuid');
+        $this->get('/api/v1/providers/setlistfm/performances?'.http_build_query(['period' => 'past', 'artistUuid' => $artist->external_id, 'artistName' => 'The Beatles']))->assertOk()->assertJsonCount(1, 'data');
+        ProviderHttp::assertSent(fn (RecordedRequest $r): bool => $r['artistName'] === 'The Beatles' && ! isset($r['artistMbid']));
+    }
+
+    public function test_identified_artist_ignores_the_artist_name_and_a_venue_id_ignores_the_venue_name(): void
+    {
+        $this->fakeSearch([SetlistFmApiTest::performance()]);
+        $this->get($this->searchUrl(['artistName' => 'Someone else', 'venueId' => '6bd6ca6e', 'venueName' => 'Other venue']))->assertOk()->assertJsonCount(1, 'data');
+        ProviderHttp::assertSent(fn (RecordedRequest $r): bool => $r['artistMbid'] === SetlistFmApiTest::ARTIST_MBID && ! isset($r['artistName']) && ! isset($r['venueName']));
+    }
+
+    public function test_search_rows_summarize_the_played_songs_without_tapes(): void
+    {
+        $this->fakeSearch([SetlistFmApiTest::performance(['sets' => ['set' => [
+            ['song' => [['name' => 'Intro', 'tape' => true], ['name' => 'Twist and Shout'], ['name' => '']]],
+            ['encore' => 1, 'song' => [['name' => 'Long Tall Sally']]],
+        ]]])]);
+        $this->get($this->searchUrl())->assertOk()
+            ->assertJsonPath('data.0.setlist', ['songCount' => 3, 'openingSong' => 'Twist and Shout', 'closingSong' => 'Long Tall Sally']);
+    }
+
+    public function test_search_rows_report_an_empty_setlist_when_none_is_posted(): void
+    {
+        $empty = SetlistFmApiTest::performance();
+        unset($empty['sets']);
+        $this->fakeSearch([$empty]);
+        $this->get($this->searchUrl())->assertOk()
+            ->assertJsonPath('data.0.setlist', ['songCount' => 0, 'openingSong' => null, 'closingSong' => null]);
     }
 
     public function test_search_drops_rows_outside_the_requested_year(): void

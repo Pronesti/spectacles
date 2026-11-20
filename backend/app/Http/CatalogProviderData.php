@@ -248,6 +248,7 @@ class CatalogProviderData
             time: $time,
             timezone: $zone,
             tourName: $value->tourName instanceof Optional ? $value->tourName : self::text($value->tourName, 255, true),
+            setlist: $value->setlist,
         );
     }
 }

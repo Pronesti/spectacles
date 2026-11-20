@@ -15,5 +15,6 @@ class SetlistFmSetlistPayloadData extends Data
         public readonly ?SetlistFmArtistPayloadData $artist = null,
         public readonly ?SetlistFmVenuePayloadData $venue = null,
         public readonly ?SetlistFmTourPayloadData $tour = null,
+        public readonly ?SetlistFmSetsPayloadData $sets = null,
     ) {}
 }

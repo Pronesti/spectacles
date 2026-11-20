@@ -17,5 +17,6 @@ class PerformanceSummaryData extends Data
         public readonly string $city,
         public readonly ?string $localEventId,
         public readonly string $locator,
+        public readonly ?SetlistOverviewData $setlist = null,
     ) {}
 }

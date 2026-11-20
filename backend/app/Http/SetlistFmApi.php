@@ -11,9 +11,11 @@ use App\Http\Data\ProviderRefInputData;
 use App\Http\Data\ProviderVenueData;
 use App\Http\Data\SetlistFmSearchQueryData;
 use App\Http\Data\SetlistFmSearchResultData;
+use App\Http\Data\SetlistOverviewData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmArtistPayloadData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmSearchPayloadData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmSetlistPayloadData;
+use App\Http\Integrations\SetlistFm\Data\SetlistFmSetsPayloadData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmTourPayloadData;
 use App\Http\Integrations\SetlistFm\Data\SetlistFmVenuePayloadData;
 
@@ -23,7 +25,7 @@ class SetlistFmApi
 
     public function search(SetlistFmSearchQueryData $query): SetlistFmSearchResultData
     {
-        return $this->gate->run('setlist_api', 'search:v1:'.json_encode($query->parameters()), SetlistFmSearchResultData::class, function () use ($query): SetlistFmSearchResultData {
+        return $this->gate->run('setlist_api', 'search:v2:'.json_encode($query->parameters()), SetlistFmSearchResultData::class, function () use ($query): SetlistFmSearchResultData {
             $page = $this->client->api('search/setlists', SetlistFmSearchPayloadData::class, $query);
             if ($page->setlist === null || ! array_is_list($page->setlist) || count($page->setlist) > 100 || $page->total === null || $page->total < 0 || $page->page !== $query->p || $page->itemsPerPage === null || $page->itemsPerPage < 1 || $page->itemsPerPage > 100 || count($page->setlist) > $page->itemsPerPage) {
                 throw new CatalogProviderUnavailable;
@@ -46,7 +48,7 @@ class SetlistFmApi
 
     public function detail(string $id): ProviderPerformanceData
     {
-        return $this->gate->run('setlist_api', 'detail:v1:'.$id, ProviderPerformanceData::class, function () use ($id): ProviderPerformanceData {
+        return $this->gate->run('setlist_api', 'detail:v2:'.$id, ProviderPerformanceData::class, function () use ($id): ProviderPerformanceData {
             $value = $this->performance($this->client->api('setlist/'.$id, SetlistFmSetlistPayloadData::class));
             if ($value->ref->externalId !== $id) {
                 throw new CatalogProviderUnavailable;
@@ -97,6 +99,22 @@ class SetlistFmApi
             ),
             venue: $this->venueInput($setlist->venue),
             tourName: $setlist->tour instanceof SetlistFmTourPayloadData ? CatalogProviderData::text($setlist->tour->name) : null,
+            setlist: $this->overview($setlist->sets),
         ));
+    }
+
+    private function overview(?SetlistFmSetsPayloadData $sets): SetlistOverviewData
+    {
+        $played = [];
+        foreach ($sets->set ?? [] as $set) {
+            foreach ($set->song ?? [] as $song) {
+                if ($song->tape !== true) {
+                    $played[] = is_string($song->name) && trim($song->name) !== '' && mb_strlen($song->name) <= 255 && ! preg_match('/[\x00-\x1f]/', $song->name) ? trim($song->name) : null;
+                }
+            }
+        }
+        $named = array_values(array_filter($played, fn (?string $name): bool => $name !== null));
+
+        return new SetlistOverviewData(count($played), $named[0] ?? null, count($named) > 1 ? $named[count($named) - 1] : null);
     }
 }

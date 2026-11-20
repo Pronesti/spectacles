@@ -19,6 +19,7 @@ class ProviderPerformanceData extends Data
         public readonly ?string $time,
         public readonly ?string $timezone,
         public readonly Optional|string|null $tourName = new Optional,
+        public readonly Optional|SetlistOverviewData $setlist = new Optional,
     ) {}
 
     public function namedTour(): ?string

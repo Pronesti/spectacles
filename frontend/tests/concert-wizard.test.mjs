@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createWizard, moveWizard, finishWizard, adoptWizardEvent, detachWizardEvent, changeWizardEntry, changeArtistInput, changeSongInput, changeTourInput, changeWizardArtists, changeWizardTours, resolveWizardTour, keepWizardEvent, wizardStepError, beginWizardEventChange, selectManualWizardEvent } from '../src/concertWizard.ts'
+import { createWizard, moveWizard, finishWizard, adoptWizardEvent, detachWizardEvent, changeWizardEntry, changeArtistInput, changeSongInput, changeTourInput, changeWizardArtists, changeWizardTours, resolveWizardTour, keepWizardEvent, wizardStepError, withAttendanceDefaults, beginWizardEventChange, selectManualWizardEvent } from '../src/concertWizard.ts'
 import { id, catalogFixture } from './catalog-fixtures.mjs'
 import { decodeCatalogEvent } from '../src/catalog.ts'
 test('Back retains one draft; finalization collects only referenced identities outside durable rows', () => {
@@ -184,4 +184,23 @@ test('manual Event choice uses the typed name and default exact precision withou
  assert.equal(manual.draft.concert.notes,'Keep')
  assert.equal(beginWizardEventChange(manual).draft.manualEvent,undefined)
  assert.equal(adoptWizardEvent(manual,decodeCatalogEvent(catalogFixture().detail),[]).draft.manualEvent,undefined)
+})
+test('attendance defaults follow the concert date only when it crosses between past and upcoming', () => {
+  const today = '2026-11-20'
+  const dated = (base, dateText) => ({ ...base, draft: { ...base.draft, precision: 'exact', dateText } })
+  const empty = createWizard(undefined, today)
+  const past = withAttendanceDefaults(empty, dated(empty, '2026-11-19'), today)
+  assert.equal(past.draft.concert.interested, false); assert.equal(past.draft.concert.ticketsBought, true)
+  const chosen = { ...past, draft: { ...past.draft, concert: { ...past.draft.concert, ticketsBought: false } } }
+  assert.equal(withAttendanceDefaults(chosen, dated(chosen, '2026-10-01'), today).draft.concert.ticketsBought, false)
+  const upcoming = withAttendanceDefaults(chosen, dated(chosen, '2026-11-20'), today)
+  assert.equal(upcoming.draft.concert.interested, true); assert.equal(upcoming.draft.concert.ticketsBought, false)
+  const cleared = dated(upcoming, ''); assert.equal(withAttendanceDefaults(upcoming, cleared, today), cleared)
+  assert.equal(createWizard('2026-01-01', today).draft.concert.ticketsBought, true)
+})
+test('a past concert is never saved as Interested', () => {
+  const state = createWizard(undefined, '2026-11-20')
+  state.draft.artists = [{ name: 'Artist', catalogId: null }]; state.draft.precision = 'exact'; state.draft.dateText = '2026-11-01'; state.draft.concert.interested = true; state.draft.concert.venueId = id(40)
+  assert.equal(finishWizard(state, '2026-11-20').concert.interested, false)
+  assert.equal(finishWizard(state, '2026-10-01').concert.interested, true)
 })

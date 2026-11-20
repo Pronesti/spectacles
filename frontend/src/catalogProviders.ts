@@ -11,13 +11,14 @@ export type ManualTourSuggestion = { manual: true; ref: null; values: { name: st
 export type TourSearchSuggestion = TourSuggestion | ManualTourSuggestion
 export type VenueSource = { externalId: string; url: string }
 export type VenueSuggestion = ProviderEntity<VenueValues> & { linkedRefs: ProviderRef[]; venueUrl?: string; venueSources?: VenueSource[] }
-export type PerformanceSummary = { ref: ProviderRef; artistName: string; venueName: string; city: string; date: { year: number; month: number; day: number }; url: string; locator: string; localEventId: string | null }
+export type SetlistOverview = { songCount: number; openingSong: string | null; closingSong: string | null }
+export type PerformanceSummary = { ref: ProviderRef; artistName: string; venueName: string; city: string; date: { year: number; month: number; day: number }; url: string; locator: string; localEventId: string | null; setlist?: SetlistOverview | null }
 export type PerformancePreview = PerformanceSummary & { artist: ProviderEntity<{ name: string; type: string | null; disambiguation: string | null }>; tour: TourSuggestion | null; tourName?: string | null; venue: VenueSuggestion; time: string | null; timezone: string | null; selection: string; localEvent: CatalogEvent | null }
 export type ManualPerformance = { artist: PerformancePreview['artist']; venue: VenueSuggestion; tourName: string | null; date: PerformanceSummary['date']; time: null; timezone: null }
 export type ProviderPage<T> = { items: T[]; nextCursor: string | null; partial: boolean }
 export type ArtistScope = { artistUuid?: string; artistMbid?: string }
 export type LocalVenuePreview = { localId: string; values: VenueValues; refs: ProviderRef[]; venueUrl?: string; venueSources?: VenueSource[] }
-export type PerformanceFilters = ArtistScope & { period: 'past' | 'upcoming'; venueId?: string; venueUrl?: string; tourId?: string; tourName?: string; date?: string; year?: number; countryCode?: string; q?: string; cursor?: string }
+export type PerformanceFilters = ArtistScope & { period: 'past' | 'upcoming'; artistName?: string; venueId?: string; venueName?: string; venueUrl?: string; tourId?: string; tourName?: string; date?: string; year?: number; countryCode?: string; q?: string; cursor?: string }
 export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 // oxlint-disable-next-line no-control-regex -- Provider fields must not include control characters.
 export const boundedText = (v: unknown, max: number): v is string => typeof v === 'string' && !!v.trim() && [...v].length <= max && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v)
@@ -106,7 +107,13 @@ export function decodePerformanceSummary(value: unknown): PerformanceSummary {
   if (ref.provider !== 'setlist_fm' || ref.resourceType !== 'setlist' || !validDate(date as EventDate) || !Number.isInteger(date.year) || !Number.isInteger(date.month) || !Number.isInteger(date.day)) return bad()
   const sourceUrl = url(v.url, ['www.setlist.fm']), u = new URL(sourceUrl)
   if (u.pathname.startsWith('/show/') ? u.searchParams.get('setlist') !== ref.externalId : !u.pathname.endsWith(`-${ref.externalId}.html`)) return bad()
-  return { ref, artistName: text(v.artistName), venueName: text(v.venueName), city: typeof v.city === 'string' && v.city.length <= 255 ? v.city : bad(), date: date as PerformanceSummary['date'], url: sourceUrl, locator: text(v.locator, 32768), localEventId: uuid(v.localEventId) }
+  return { ref, artistName: text(v.artistName), venueName: text(v.venueName), city: typeof v.city === 'string' && v.city.length <= 255 ? v.city : bad(), date: date as PerformanceSummary['date'], url: sourceUrl, locator: text(v.locator, 32768), localEventId: uuid(v.localEventId), setlist: setlistOverview(v.setlist) }
+}
+function setlistOverview(value: unknown): SetlistOverview | null {
+  if (value === undefined || value === null) return null
+  const v = object(value)
+  if (!Number.isInteger(v.songCount) || (v.songCount as number) < 0 || (v.songCount as number) > 1000) return bad()
+  return { songCount: v.songCount as number, openingSong: nullable(v.openingSong, 255), closingSong: nullable(v.closingSong, 255) }
 }
 function localEvent(value: unknown): CatalogEvent {
   const v = object(value), d = object(v.date)

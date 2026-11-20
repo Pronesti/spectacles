@@ -17,5 +17,6 @@ class ProviderPerformanceInputData extends Data
         public readonly ?string $time = null,
         public readonly ?string $timezone = null,
         public readonly Optional|string|null $tourName = new Optional,
+        public readonly Optional|SetlistOverviewData $setlist = new Optional,
     ) {}
 }

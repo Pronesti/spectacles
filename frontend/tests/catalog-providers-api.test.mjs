@@ -65,3 +65,9 @@ test('API Tour names remain manual suggestions and cannot decode as provider ide
  const client=createCatalogProvidersClient('',async()=>new Response(JSON.stringify({data:[candidate],meta:{partial:true,next_cursor:null}})))
  assert.equal((await client.tours({artistMbid:candidate.artistMbid},'North')).items[0].values.name,candidate.values.name)
 })
+test('performance summaries decode the setlist overview and reject an impossible song count',async()=>{
+ const {decodePerformanceSummary}=await import('../src/catalogProviders.ts')
+ assert.deepEqual(decodePerformanceSummary({...performance,setlist:{songCount:3,openingSong:'Rayando el sol',closingSong:null}}).setlist,{songCount:3,openingSong:'Rayando el sol',closingSong:null})
+ assert.equal(decodePerformanceSummary({...performance,setlist:null}).setlist,null)
+ assert.throws(()=>decodePerformanceSummary({...performance,setlist:{songCount:-1,openingSong:null,closingSong:null}}))
+})
