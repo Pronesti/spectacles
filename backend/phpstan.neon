@@ -9,8 +9,11 @@ parameters:
     paths:
         - app
         - bootstrap/app.php
+        - bootstrap/providers.php
         - config
         - database
+        - public/index.php
+        - rector.php
         - routes
         - tests
     tmpDir: storage/framework/cache/phpstan

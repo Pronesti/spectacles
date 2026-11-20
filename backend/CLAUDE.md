@@ -62,8 +62,8 @@ Before relying on a package's API, confirm its installed version:
 - Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
 - Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
 - Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
-- Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
-- Use array shape type definitions in PHPDoc blocks.
+- Write no code comments (`docs/adr/0001-no-code-comments.md`): carry intent in names, types and tests, record a non-obvious decision as an ADR in `docs/adr/`, and file a known workaround as a GitHub issue. PHPStan's `spectacles.codeComment` rule enforces this.
+- Put types in type-only PHPDoc blocks with array shape definitions, holding tags and no prose.
 
 === deployments rules ===
 

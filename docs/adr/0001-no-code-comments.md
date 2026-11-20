@@ -16,7 +16,7 @@ Comments in this codebase fell into four groups: tautologies that repeated the c
 
 ## Enforcement
 
-- Backend: `Tests\PHPStan\NoCodeCommentsRule` (identifier `spectacles.codeComment`) runs with `composer test:types`. It covers the PHPStan paths in `backend/phpstan.neon`.
+- Backend: `Tests\PHPStan\NoCodeCommentsRule` (identifier `spectacles.codeComment`) runs with `composer test:types`. It covers the PHPStan paths in `backend/phpstan.neon`, which list every first-party PHP file.
 - Frontend: `frontend/scripts/check-comments.mjs` runs with `npm run lint`. It covers `src/`, `tests/`, `scripts/`, `server.mjs`, `vite.config.ts` and the `tsconfig` files, including CSS.
 - Both ratchet against a per-file baseline (`backend/phpstan-comments-baseline.neon`, `frontend/comment-baseline.json`). A file may not gain comments. When a file loses comments, the check fails until the baseline is lowered: `lerd php vendor/bin/phpstan analyse --generate-baseline=phpstan-comments-baseline.neon` (then drop any non-comment entries) or `npm run lint:comments -- --update`. The frontend update refuses to raise a count.
 - The `/delete-comment` skill repeats the audit: categorise, record, file, delete, ratchet.

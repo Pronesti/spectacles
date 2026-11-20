@@ -11,7 +11,7 @@ Run the comment audit that [ADR 0001](../../../docs/adr/0001-no-code-comments.md
 
 List every banned comment in scope with the project's own checkers. They are the single definition of "comment": type-only docblocks and tool directives are exempt, and nothing else is.
 
-- Backend: the baseline hides the comments it already allows. Set `backend/phpstan-comments-baseline.neon` to `ignoreErrors: []` for the run, collect the `spectacles.codeComment` errors from `lerd php vendor/bin/phpstan analyse --memory-limit=1G --no-progress -v` in `backend/`, then restore the file. Files outside PHPStan's `paths` (`public/index.php`, `bootstrap/providers.php`, `rector.php`) are not covered, so scan those with `token_get_all` yourself.
+- Backend: the baseline hides the comments it already allows. Set `backend/phpstan-comments-baseline.neon` to `ignoreErrors: []` for the run, collect the `spectacles.codeComment` errors from `lerd php vendor/bin/phpstan analyse --memory-limit=1G --no-progress -v` in `backend/`, then restore the file. It covers every PHP file in PHPStan's `paths`; a new top-level PHP file needs adding there.
 - Frontend: `import { listScannedFiles, bannedComments } from './scripts/check-comments.mjs'` from `frontend/`.
 
 Done when you hold a list of file, line and full text for every comment in scope, and its count matches the checkers' total.
