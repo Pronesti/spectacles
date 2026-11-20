@@ -5,9 +5,6 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * One setlist.fm performance with its Artist, Venue and optional Tour.
- */
 class ProviderPerformanceData extends Data
 {
     use CopiesWithChanges;
@@ -24,9 +21,6 @@ class ProviderPerformanceData extends Data
         public readonly Optional|string|null $tourName = new Optional,
     ) {}
 
-    /**
-     * The tour name setlist.fm reported, if any.
-     */
     public function namedTour(): ?string
     {
         return $this->tourName instanceof Optional ? null : $this->tourName;

@@ -5,9 +5,6 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * The documented setlist.fm `search/setlists` parameters this app sends.
- */
 class SetlistFmSearchQueryData extends Data
 {
     public function __construct(
@@ -21,8 +18,6 @@ class SetlistFmSearchQueryData extends Data
     ) {}
 
     /**
-     * The query string parameters, in a stable order for caching.
-     *
      * @return array<string, int|string>
      */
     public function parameters(): array

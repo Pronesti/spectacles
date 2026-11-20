@@ -5,9 +5,6 @@ namespace Tests\Support;
 use Illuminate\Http\Client\Request as RecordedRequest;
 use Saloon\Http\Faking\MockResponse;
 
-/**
- * Answers every request with the next pushed response, failing once exhausted.
- */
 class ResponseSequence
 {
     /** @var list<MockResponse> */

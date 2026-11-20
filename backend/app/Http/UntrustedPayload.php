@@ -4,12 +4,6 @@ namespace App\Http;
 
 use Spatie\LaravelData\Data;
 
-/**
- * Hydrates an untrusted document into its Data class: a provider response, a decrypted
- * proof payload, request input, a stored value, or Data being re-checked.
- *
- * A document that does not fit its class is reported with the caller's own exception.
- */
 final class UntrustedPayload
 {
     /**

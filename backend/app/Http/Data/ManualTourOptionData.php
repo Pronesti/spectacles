@@ -6,10 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * A tour name seen in setlist.fm results, offered for manual Tour creation
- * because the API exposes no verifiable Tour identity.
- */
 class ManualTourOptionData extends Data
 {
     public function __construct(

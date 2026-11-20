@@ -15,9 +15,6 @@ use Illuminate\Support\Facades\DB;
 
 class AttendanceWriter
 {
-    /**
-     * Creates or updates the viewer's Attendance, its Event and its setlist from the saved concert.
-     */
     public function save(SaveConcertRequest $request, ?Attendance $attendance): void
     {
         $viewer = $request->user() ?? throw new AuthenticationException;

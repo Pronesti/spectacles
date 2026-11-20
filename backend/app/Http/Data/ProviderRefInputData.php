@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * An unchecked provider identity, as an upstream response or a proof supplied it.
- */
 class ProviderRefInputData extends Data
 {
     public function __construct(

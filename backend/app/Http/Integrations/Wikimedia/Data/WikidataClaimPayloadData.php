@@ -13,9 +13,6 @@ class WikidataClaimPayloadData extends Data
         public readonly ?WikidataSnakPayloadData $mainsnak = null,
     ) {}
 
-    /**
-     * The claim's value when it is a plain string, such as a Commons file name.
-     */
     public function stringValue(): ?string
     {
         $value = $this->mainsnak?->datavalue?->value;

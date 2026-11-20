@@ -7,9 +7,6 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
-/**
- * One page of setlist.fm API search results.
- */
 class SetlistFmSearchResultData extends Data
 {
     /**

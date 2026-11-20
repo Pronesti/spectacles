@@ -6,10 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * Performance details a locator carries so a saved Event can be previewed
- * without another provider read.
- */
 class ManualPerformanceData extends Data
 {
     public function __construct(

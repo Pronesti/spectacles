@@ -6,13 +6,10 @@ use App\Http\MusicBrainzUnavailable;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
 
-/**
- * A Tour search limited to the series of known MusicBrainz Artists.
- */
 class MusicBrainzTourScopeData extends Data
 {
     /**
-     * @param  list<string>  $artistMbids  lowercase, unique and sorted
+     * @param  list<string>  $artistMbids
      */
     public function __construct(
         public readonly string $query,

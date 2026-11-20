@@ -11,8 +11,6 @@ use Spatie\LaravelData\Data;
 class ProviderReadGate
 {
     /**
-     * Spends one setlist.fm API request from the shared quota and pacing.
-     *
      * @template TPayload of Data
      *
      * @param  callable(): TPayload  $fetch
@@ -62,8 +60,6 @@ class ProviderReadGate
     }
 
     /**
-     * Reads through the channel's cache, quota and pacing, caching what `$fetch` returns.
-     *
      * @template TData of Data
      *
      * @param  class-string<TData>  $dataClass
@@ -155,9 +151,6 @@ class ProviderReadGate
         return $result;
     }
 
-    /**
-     * Reads a cached counter or timestamp; stores such as Redis return numbers as strings.
-     */
     private function cachedNumber(string $key): int
     {
         $value = Cache::get($key, 0);

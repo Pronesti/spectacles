@@ -4,12 +4,6 @@ namespace App\Http;
 
 use Spatie\LaravelData\Data;
 
-/**
- * Converts Data objects to and from the plain arrays the cache stores.
- *
- * The cache refuses to unserialize objects, so provider results are written as
- * arrays and rehydrated into their Data class as soon as they are read back.
- */
 final class CachedData
 {
     /**
@@ -22,8 +16,6 @@ final class CachedData
     }
 
     /**
-     * Rehydrates one cached Data object.
-     *
      * @template TData of Data
      *
      * @param  class-string<TData>  $class
@@ -36,8 +28,6 @@ final class CachedData
     }
 
     /**
-     * Rehydrates a cached list of Data objects.
-     *
      * @template TData of Data
      *
      * @param  class-string<TData>  $class

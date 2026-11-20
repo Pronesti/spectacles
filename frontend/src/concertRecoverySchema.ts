@@ -1,7 +1,6 @@
 import { catalogUuid } from './catalog.ts'
 import { decodeProviderRef, decodeVenueImage, decodeVenueValues, decodePerformanceSummary } from './catalogProviders.ts'
 import type { RecoverySnapshot } from './concertRecovery.ts'
-// Schemas validate storage structure, not completion: blank and partial form values are recoverable.
 type Check = (value: unknown) => boolean
 const text = (max: number): Check => v => typeof v === 'string' && v.length <= max
 const nullable = (check: Check): Check => v => v === null || check(v)

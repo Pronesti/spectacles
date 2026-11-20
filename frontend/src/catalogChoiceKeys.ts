@@ -1,8 +1,6 @@
 import type { CatalogChoice } from './domain'
 export type KeyedChoices = { source: CatalogChoice[]; items: { id: string; choice: CatalogChoice }[]; nextId: number }
 
-// Match surviving objects first so removing one of two equal manual names keeps
-// the other tag's identity. Value matching also supports restored/cloned drafts.
 export function keyCatalogChoices(previous: KeyedChoices | null, source: CatalogChoice[]): KeyedChoices {
   const available = new Set(previous?.items ?? [])
   const exact = source.map(choice => {

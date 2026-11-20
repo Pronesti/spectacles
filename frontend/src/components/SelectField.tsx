@@ -16,7 +16,6 @@ export function SelectField({ id, label, hiddenLabel = false, className, options
   if (disabled && open) setOpen(false)
   return <Select id={id} className={className} value={value} onChange={key => { if (typeof key === 'string') onChange(key) }}
     isDisabled={disabled} isInvalid={Boolean(error)} validationBehavior="aria" isOpen={open && !disabled} onOpenChange={value => {
-      // Keep dropdowns inside a native modal's top layer when used in a drawer.
       if (value) setPortal(trigger.current?.closest('dialog') ?? undefined)
       setOpen(value)
     }}>

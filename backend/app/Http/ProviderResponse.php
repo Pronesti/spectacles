@@ -7,9 +7,6 @@ use Illuminate\Http\JsonResponse;
 
 class ProviderResponse
 {
-    /**
-     * Renders a provider read, or its unavailability, as an uncached JSON response.
-     */
     public static function from(callable $fetch, bool $page = false): JsonResponse
     {
         try {

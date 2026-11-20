@@ -33,8 +33,6 @@ class VenueResource extends PublicJsonApiResource
     public $resource;
 
     /**
-     * The attribute names to serialize, with `aliases` defaulting to an empty list.
-     *
      * @return array<int|string, string|list<string>>
      */
     public function toAttributes(Request $request): array

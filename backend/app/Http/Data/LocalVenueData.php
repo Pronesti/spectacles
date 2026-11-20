@@ -5,9 +5,6 @@ namespace App\Http\Data;
 use App\Models\Venue;
 use Spatie\LaravelData\Data;
 
-/**
- * A saved Venue as embedded in a local Event; keys keep the model's snake_case.
- */
 class LocalVenueData extends Data
 {
     /**

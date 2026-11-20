@@ -7,9 +7,6 @@ use App\Models\User;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
-/**
- * One attendance as the viewing member sees it in their collection.
- */
 class ConcertData extends Data
 {
     /**

@@ -13,9 +13,7 @@
 .wizard-tour-discovery > p, .wizard-tour-discovery > ul { margin-block: 0; }
 .wizard-tour-discovery .provider-tour-picker { margin-block: 0; }
 
-/* Concert creation: ivory/ink/lime design reference, flat selections and one search. */
 .dialog.drawer:has(.concert-creation) { width: min(680px, 100vw); }
-/* Fill the drawer below the header so the footer stays put when inline results collapse mid-click. */
 .dialog.drawer[open]:has(.concert-creation) { display: flex; flex-direction: column; }
 .dialog.drawer:has(.concert-creation) > .concert-creation { flex: 1 0 auto; min-height: 0; }
 .dialog:has(.concert-creation) .dialog-header { padding: 28px 32px 18px; border-bottom: 0; }

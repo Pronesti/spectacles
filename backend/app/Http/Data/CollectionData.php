@@ -7,9 +7,6 @@ use App\Models\User;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
-/**
- * The viewer's whole concert collection, in the frontend workspace format.
- */
 class CollectionData extends Data
 {
     /**

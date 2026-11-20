@@ -4,9 +4,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * A MusicBrainz search row with its local match and selection proof.
- */
 class MusicBrainzSearchResultData extends Data
 {
     /**

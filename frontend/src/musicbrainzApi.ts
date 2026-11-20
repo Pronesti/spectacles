@@ -36,7 +36,6 @@ export function createMusicBrainzClient(baseUrl: string, fetcher: typeof fetch =
     } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort) }
   }
 }
-/** A 429 asking for at most this many seconds is retried once automatically. */
 const maxAutomaticRetryAfter = 5
 function wait(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {

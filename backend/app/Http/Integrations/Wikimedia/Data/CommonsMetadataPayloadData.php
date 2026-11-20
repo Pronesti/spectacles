@@ -7,9 +7,6 @@ namespace App\Http\Integrations\Wikimedia\Data;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Data;
 
-/**
- * The attribution fields of a Commons file's extended metadata.
- */
 class CommonsMetadataPayloadData extends Data
 {
     public function __construct(

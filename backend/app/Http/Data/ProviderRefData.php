@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * One provider identity, such as a MusicBrainz place or a setlist.fm venue.
- */
 class ProviderRefData extends Data
 {
     public function __construct(
@@ -17,9 +14,6 @@ class ProviderRefData extends Data
         public readonly string $externalId,
     ) {}
 
-    /**
-     * A stable string for de-duplicating and ordering identities.
-     */
     public function key(): string
     {
         return json_encode($this->toArray(), JSON_THROW_ON_ERROR);
@@ -31,8 +25,6 @@ class ProviderRefData extends Data
     }
 
     /**
-     * The identity as columns of a `*_provider_ids` table.
-     *
      * @return array<string, string>
      */
     public function tuple(string $idColumn = 'provider_resource_id'): array

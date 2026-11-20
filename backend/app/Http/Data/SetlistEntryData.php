@@ -7,9 +7,6 @@ use App\Models\SetlistEntry;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * A setlist entry; catalog ids are omitted, never null, when unknown.
- */
 class SetlistEntryData extends Data
 {
     public function __construct(

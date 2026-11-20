@@ -159,9 +159,6 @@ class MusicBrainzClient
         });
     }
 
-    /**
-     * A search result that does not fit the entity format is skipped, not fatal.
-     */
     private function searchResult(mixed $result): ?MusicBrainzEntityPayloadData
     {
         try {
@@ -172,8 +169,6 @@ class MusicBrainzClient
     }
 
     /**
-     * Reads a public MusicBrainz resource and caches the Data object `$normalize` makes of it.
-     *
      * @template TPayload of Data
      * @template TData of Data
      *
@@ -192,8 +187,6 @@ class MusicBrainzClient
     }
 
     /**
-     * Reads a public MusicBrainz resource and caches the list of Data objects `$normalize` makes of it.
-     *
      * @template TPayload of Data
      * @template TData of Data
      *

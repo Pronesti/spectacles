@@ -80,10 +80,6 @@ class SaveConcertRequest extends FormRequest
         ];
     }
 
-    /**
-     * The validated concert. The after-validation checks build it from input instead,
-     * because `validated()` cannot be called while validation is still running.
-     */
     public function concert(): ConcertDraftData
     {
         return ConcertDraftData::from($this->validated('concert'));

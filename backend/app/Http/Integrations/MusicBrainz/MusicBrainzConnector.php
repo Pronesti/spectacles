@@ -17,10 +17,6 @@ class MusicBrainzConnector extends ProviderConnector
         return 'https://musicbrainz.org/ws/2';
     }
 
-    /**
-     * MusicBrainz answers its rate limiters with 503 and a Retry-After header, so that is a
-     * retryable rejection like 429. A 503 without Retry-After stays an outage.
-     */
     public function isRateLimited(Response $response): bool
     {
         return $response->status() === 429

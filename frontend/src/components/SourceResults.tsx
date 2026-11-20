@@ -3,8 +3,6 @@ import { InteractionDisabledContext } from './InteractionDisabledContext'
 import { ListBox, ListBoxItem } from 'react-aria-components'
 import type { ComponentPropsWithRef } from 'react'
 
-// Preserve the provider list's existing ul/li/button styling while React Aria
-// owns active-option navigation, typeahead, and explicit preview activation.
 export function SourceResults<T>({ label, items, getKey, getText, onAction }: { label: string; items: T[]; getKey: (item: T) => string; getText: (item: T) => string; onAction: (item: T) => void }) {
   const interactionDisabled = useContext(InteractionDisabledContext)
   if (!items.length) return null

@@ -6,9 +6,6 @@ use App\Models\Event;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
-/**
- * A saved Event that a provider performance already resolves to.
- */
 class LocalEventData extends Data
 {
     /**

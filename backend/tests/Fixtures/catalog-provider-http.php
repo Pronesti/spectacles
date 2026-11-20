@@ -73,9 +73,6 @@ if ($isSave && (($state['failSave'] ?? false) || ($state['dropSaveResponse'] ?? 
     }
 }
 $response->send();
-/**
- * Terminate through the HTTP kernel contract, which accepts any Symfony response, including the fixture's substituted JSON failures.
- */
 $terminate = static function (Kernel $kernel, Request $request, Response $response): void {
     $kernel->terminate($request, $response);
 };

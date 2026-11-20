@@ -8,8 +8,6 @@ use Illuminate\Database\Seeder;
 class TestUsersSeeder extends Seeder
 {
     /**
-     * Artificial accounts seeded for local development and testing.
-     *
      * @var list<array{name: string, email: string}>
      */
     public const array ARTIFICIAL_USERS = [
@@ -21,11 +19,6 @@ class TestUsersSeeder extends Seeder
         ['name' => 'Carla Fictional', 'email' => 'carla@example.com'],
     ];
 
-    /**
-     * Seed the artificial accounts and, when configured, the personal account.
-     *
-     * Existing accounts are left untouched so reruns preserve local edits.
-     */
     public function run(): void
     {
         if (! app()->environment(['local', 'testing'])) {
@@ -47,9 +40,6 @@ class TestUsersSeeder extends Seeder
         }
     }
 
-    /**
-     * A configured seed value, or the fallback when it is unset or empty.
-     */
     private function configured(string $key, string $fallback): string
     {
         $value = config($key);

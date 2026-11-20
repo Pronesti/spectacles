@@ -7,9 +7,6 @@ namespace App\Http\Integrations\Wikimedia\Data;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
-/**
- * A `Special:EntityData` response, keyed by entity ID.
- */
 class WikidataEntitiesPayloadData extends Data
 {
     /**

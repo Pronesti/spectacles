@@ -4,9 +4,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * The `{data, meta}` envelope every catalog provider endpoint returns.
- */
 class ProviderPageData extends Data
 {
     /**

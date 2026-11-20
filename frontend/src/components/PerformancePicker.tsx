@@ -49,7 +49,6 @@ export function PerformancePicker({ providers, filters, query, onApply, onApplyM
   useEffect(() => {
     const choice = initialSummary ?? (applyOnSelect ? selected : null)
     if (choice) choose(choice)
-    // Direct-selection mode restores the chosen draft identity; other surfaces retain Resume.
     // oxlint-disable-next-line react/exhaustive-deps
   }, [initialSummary, applyOnSelect, providers?.enabled, providers?.sessionKey])
   return <section className={`provider-performance-picker ${previewOnly ? 'creation-performance-review' : ''}`}>

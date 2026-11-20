@@ -53,9 +53,6 @@ class CatalogProviderData
         return new ProviderRefData($provider, $kind, $provider === 'musicbrainz' ? strtolower($id) : $id);
     }
 
-    /**
-     * Validates an untrusted provider entity and returns the Data class for its kind.
-     */
     public static function entity(?ProviderEntityInputData $value): ProviderArtistData|ProviderTourData|ProviderVenueData
     {
         $ref = self::ref($value?->ref);

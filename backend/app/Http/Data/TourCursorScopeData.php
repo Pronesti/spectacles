@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * The filters a Tour search cursor is bound to.
- */
 class TourCursorScopeData extends Data
 {
     public function __construct(

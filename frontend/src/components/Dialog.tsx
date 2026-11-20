@@ -6,7 +6,6 @@ import { Icon } from './Icon'
 export function Dialog({ title, onClose, children, drawer = false }: { title: string; onClose: () => void; children: ReactNode; drawer?: boolean }) {
   const titleId = useId()
   const ref = useRef<HTMLDialogElement>(null)
-  // Closing returns focus to the control that opened the dialog, when it still exists and nothing else took focus.
   useLayoutEffect(() => {
     const dialog = ref.current!, opener = document.activeElement
     dialog.showModal(); dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
@@ -14,7 +13,6 @@ export function Dialog({ title, onClose, children, drawer = false }: { title: st
       const active = document.activeElement, focusInside = !active || active === document.body || dialog.contains(active)
       dialog.close()
       if (!focusInside || !(opener instanceof HTMLElement) || opener === document.body) return
-      // The same commit can re-enable the opener (a save ends), so wait until it finishes.
       requestAnimationFrame(() => { const now = document.activeElement; if (opener.isConnected && (!now || now === document.body)) opener.focus() })
     }
   }, [])

@@ -1,4 +1,3 @@
-/* Account references and image extraction notes: frontend/design/account/. */
 .account-avatar {
   display: inline-flex;
   align-items: center;
@@ -298,13 +297,11 @@
 .account-gate > p { max-width: 40ch; line-height: 1.7; }
 .account-gate > div { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
-/* Keep reauthentication inside the existing dialog while retaining the editor beneath it. */
 .dialog .auth-layout { display: block; min-height: 0; }
 .dialog .auth-photo, .dialog .auth-header, .dialog .auth-footer { display: none; }
 .dialog .auth-side { min-height: 0; padding: 24px; }
 .dialog .auth-form-wrap { width: 100%; max-width: none; margin: 0; padding: 0; }
 
-/* React Aria positions the existing panel relative to its trigger. */
 .account-menu-panel[data-trigger] { right: auto; }
 .account-menu-items [role=menuitem][data-focused] { background: #e9f5cb; outline: none; }
 .account-menu-items [role=menuitem][data-focus-visible] { box-shadow: inset 0 0 0 1px #c3d58e; }

@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * The encrypted pagination cursor of a provider search; read back unchecked.
- */
 class ProviderCursorTokenData extends Data
 {
     public function __construct(

@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * Unchecked performance details carried by a locator proof.
- */
 class ManualPerformanceInputData extends Data
 {
     public function __construct(

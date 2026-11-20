@@ -16,7 +16,6 @@ import { searchEntity } from '../autocomplete'
 import type { EntityOption, LocalEntityOption } from '../autocomplete'
 export type MusicBrainzAccess = { client: ReturnType<typeof createMusicBrainzClient>; enabled: boolean; sessionKey: string; onUnauthorized: () => void }
 const subjects: Record<CatalogKind, string> = { artists: 'artist', songs: 'song', tours: 'tour', venues: 'venue', events: 'event' }
-/** subject names what a search finds ("song", "performer"), so the search and create buttons of two lookups on one form stay distinct. */
 export function EntityAutocomplete({ kind, label, subject = subjects[kind], recoveryQuery, catalog, musicbrainz, filters = {}, draftArtists = [], queryControl, onLocalIds, suppressEmpty = false, onPick }: { subject?: string; onLocalIds?: (ids: string[]) => void; queryControl?: { value: string; onChange: (value: string) => void }; suppressEmpty?: boolean; recoveryQuery?: Extract<keyof RecoveryFields, `${string}Query`>; kind: CatalogKind; label: string; catalog: CatalogAccess; musicbrainz: MusicBrainzAccess; filters?: CatalogFilters; draftArtists?: WizardArtistChoice[]; onPick: (option: EntityOption) => void }) {
   const interactionDisabled = useContext(InteractionDisabledContext)
   const { client: localClient, enabled: localEnabled, onUnauthorized: localUnauthorized } = catalog
@@ -72,7 +71,6 @@ export function EntityAutocomplete({ kind, label, subject = subjects[kind], reco
     { key: 'create', source: 'create', query },
   ]
   const pick = (option: EntityOption) => { localRead.cancel(); setOpen(false); onPick(option) }
-  // Result actions must not inherit the combobox trigger Button context.
   const footer = <ComboBoxStateContext.Consumer>{state => <>
     {providerKind && <Button slot={null} type="button" isDisabled={!providerEnabled || queryLength < 3} onPress={() => { setExternalRequested(true); setRetry(n => n + 1); state?.open(null, 'manual') }} aria-label={`Search MusicBrainz for ${subject}s`}>Search MusicBrainz</Button>}
     <Button slot={null} type="button" className="text-button" aria-label={`Create manually, new ${subject}`} onPress={() => { state?.close(); pick({ key: 'create', source: 'create', query }) }}>Create manually</Button>

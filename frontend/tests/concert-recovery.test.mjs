@@ -95,7 +95,6 @@ test('failed or uncertain save leaves current state and sidecars recoverable wit
   const state = draft.snapshot.state
   state.draft.artists = [{ name: 'Artist', catalogId: null, draft: { key: id(10), mbid: id(11), input: { ...artist, name: 'Artist' } } }]
   draft.changeState(state)
-  // A rejected onSave does not call clear; recovery has no transport or submit capability.
   assert.deepEqual(openRecovery(A, undefined, storage).snapshot.state, JSON.parse(JSON.stringify(state)))
 })
 test('corrupt, unknown-version and oversized storage is preserved until explicit discard, including after edits', () => {

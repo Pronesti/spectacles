@@ -7,9 +7,6 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Data;
 
-/**
- * A validated MusicBrainz search request. Only Tour searches carry Artist scope.
- */
 class MusicBrainzSearchData extends Data
 {
     /**

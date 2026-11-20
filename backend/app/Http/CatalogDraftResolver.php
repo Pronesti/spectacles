@@ -99,9 +99,6 @@ class CatalogDraftResolver
         }
     }
 
-    /**
-     * The catalog record a provider identity belongs to.
-     */
     private function parent(ArtistProviderId|SongProviderId|TourProviderId $reference): Artist|Song|Tour
     {
         if ($reference instanceof ArtistProviderId) {

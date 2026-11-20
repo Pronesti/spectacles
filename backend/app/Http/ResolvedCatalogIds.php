@@ -4,9 +4,6 @@ namespace App\Http;
 
 use App\Http\Data\PendingIdentityData;
 
-/**
- * The catalog external ids each pending draft resolved to, looked up by its client key.
- */
 final class ResolvedCatalogIds
 {
     /**

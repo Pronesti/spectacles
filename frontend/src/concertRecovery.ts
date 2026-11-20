@@ -52,7 +52,6 @@ export function openRecovery(owner: string, initialDate?: string, storage = brow
     changeState(value: WizardState) { if (!closed) { current = { ...current, state: value }; persist() } },
     changeField<K extends keyof RecoveryFields>(name: K, value: RecoveryFields[K]) { if (!closed) { current = { ...current, fields: { ...current.fields, [name]: value } }; persist() } },
     clear() {
-      // No effect/unmount writes: a confirmed save cannot resurrect a cleared snapshot.
       try { if (!storage) throw new Error('Storage unavailable'); storage.removeItem(key); closed = true; return true } catch { notice = 'The saved draft could not be removed from this device. Discard it before starting another concert.'; return false }
     },
   }

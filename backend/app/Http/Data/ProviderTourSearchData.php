@@ -5,9 +5,6 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * A validated search for the tour names setlist.fm reports for one Artist.
- */
 class ProviderTourSearchData extends Data
 {
     public function __construct(

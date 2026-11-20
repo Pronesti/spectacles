@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * An unchecked setlist.fm Venue page claimed for a provider Venue.
- */
 class VenueSourceInputData extends Data
 {
     public function __construct(

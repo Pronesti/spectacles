@@ -210,9 +210,6 @@ class SetlistFmDiscovery
         return $this->attachVenue(app(SetlistFmApi::class)->venue($id));
     }
 
-    /**
-     * setlist.fm discovery reads only the official API; without a key it is unavailable.
-     */
     private function requireApi(): void
     {
         if (! $this->client->usesApi()) {
@@ -227,9 +224,6 @@ class SetlistFmDiscovery
         return new PerformanceSummaryData($value->ref, $value->url, $value->date, $value->artist->values->name, $value->venue->values->name, $value->venue->values->city, $localId, $locator);
     }
 
-    /**
-     * Matches the Tour to a saved one and issues the proof that lets the viewer select it.
-     */
     public function attachTour(ProviderTourData $value): ProviderTourData
     {
         $local = $this->savedRecord([$value->ref], fn (ProviderRefData $identity): ?Tour => TourProviderId::query()->where($identity->tuple('external_provider_id'))->first()?->tour);
@@ -238,9 +232,6 @@ class SetlistFmDiscovery
         return $attached->copyWith(selection: $this->proofs->issue('tour', $attached));
     }
 
-    /**
-     * Matches the Venue to a saved one and issues the proof that lets the viewer select it.
-     */
     public function attachVenue(ProviderVenueData $value): ProviderVenueData
     {
         $local = $this->savedRecord($value->identities(), fn (ProviderRefData $identity): ?Venue => VenueProviderId::query()->where($identity->tuple('provider_resource_id'))->first()?->venue);
@@ -250,12 +241,10 @@ class SetlistFmDiscovery
     }
 
     /**
-     * The one saved record these identities belong to, if any.
-     *
      * @template TParent of Tour|Venue
      *
      * @param  list<ProviderRefData>  $refs
-     * @param  \Closure(ProviderRefData): (TParent|null)  $parentOf  the saved record an identity belongs to
+     * @param  \Closure(ProviderRefData): (TParent|null)  $parentOf
      * @return TParent|null
      */
     private function savedRecord(array $refs, \Closure $parentOf): Tour|Venue|null
@@ -285,9 +274,6 @@ class SetlistFmDiscovery
         return ProviderPageData::of($items, $next, $partial);
     }
 
-    /**
-     * Reads a cursor bound to this operation and the fingerprint of these exact filters.
-     */
     private function cursor(string $operation, string $scope, Optional|string $cursor): ProviderCursorData
     {
         if (! is_string($cursor)) {

@@ -6,9 +6,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * A concert as the viewer submits it for saving.
- */
 class ConcertDraftData extends Data
 {
     use CopiesWithChanges;

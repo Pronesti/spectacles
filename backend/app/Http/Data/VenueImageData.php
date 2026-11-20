@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * A Wikimedia Commons image with the attribution it must be shown with.
- */
 class VenueImageData extends Data
 {
     public function __construct(

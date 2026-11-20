@@ -231,7 +231,6 @@ function App() {
         {page === 'concerts' && <section><div className="collection-toolbar"><SearchField className="search-field" value={query} onChange={setQuery} type="text" onClick={event => event.currentTarget.querySelector('input')?.focus()}>
             <Icon name="search" size={19} /><Label className="sr-only">Search artists or venues</Label>
             <Input id="concert-search" placeholder="Search artists or venues" onKeyDownCapture={event => {
-              // Keep Escape from clearing the query, matching the existing text input.
               if (event.key === 'Escape') event.stopPropagation()
             }} />
           </SearchField><ToggleButtonGroup className="filter-tabs" aria-label="Filter concerts" selectionMode="single" disallowEmptySelection selectedKeys={[filter]} onSelectionChange={keys => {

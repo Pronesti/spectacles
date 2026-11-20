@@ -6,10 +6,6 @@ namespace App\Http\Integrations\MusicBrainz\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * A MusicBrainz search response. Rows stay undecoded here so that one malformed
- * row can be skipped without rejecting the whole page.
- */
 class MusicBrainzSearchPayloadData extends Data
 {
     /**

@@ -55,9 +55,6 @@ class MusicBrainzPlaces
         return $this->discovery->attachVenue($value);
     }
 
-    /**
-     * Maps a MusicBrainz place to Venue entity input and validates it.
-     */
     private function normalize(MusicBrainzEntityPayloadData $place): ProviderVenueData
     {
         $id = $place->id ?? '';

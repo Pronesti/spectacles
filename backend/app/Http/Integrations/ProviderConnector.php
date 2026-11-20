@@ -9,10 +9,6 @@ use Saloon\Http\Connector;
 use Saloon\Http\Response;
 use Saloon\Traits\Plugins\HasTimeout;
 
-/**
- * Shared transport rules for every public catalog provider: short timeouts,
- * no redirects, and streamed bodies that are read with a hard size cap.
- */
 abstract class ProviderConnector extends Connector
 {
     use HasTimeout;
@@ -41,17 +37,11 @@ abstract class ProviderConnector extends Connector
         return [RequestOptions::ALLOW_REDIRECTS => false, RequestOptions::STREAM => true];
     }
 
-    /**
-     * Whether the declared Content-Length already exceeds the body cap.
-     */
     public static function declaresOversizedBody(Response $response): bool
     {
         return (int) $response->getPsrResponse()->getHeaderLine('Content-Length') > self::MAX_BODY_BYTES;
     }
 
-    /**
-     * Read the streamed body, returning null once it grows past the cap.
-     */
     public static function boundedBody(Response $response): ?string
     {
         $stream = $response->stream();
@@ -63,9 +53,6 @@ abstract class ProviderConnector extends Connector
         return strlen($body) > self::MAX_BODY_BYTES ? null : $body;
     }
 
-    /**
-     * Read the Retry-After header as whole seconds within the given bounds.
-     */
     public static function retryAfter(Response $response, int $maximum): int
     {
         return max(1, min($maximum, (int) $response->getPsrResponse()->getHeaderLine('Retry-After') ?: 2));

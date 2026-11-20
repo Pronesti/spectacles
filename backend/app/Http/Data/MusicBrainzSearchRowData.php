@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * One normalized MusicBrainz search row, as cached by the client.
- */
 class MusicBrainzSearchRowData extends Data
 {
     /**

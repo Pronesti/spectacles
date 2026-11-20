@@ -8,9 +8,6 @@ use App\Http\UntrustedPayload;
 use App\Models\Venue;
 use Spatie\LaravelData\Data;
 
-/**
- * The descriptive values of a Venue, as offered by a provider or the catalog.
- */
 class VenueValuesData extends Data
 {
     use CopiesWithChanges;
@@ -31,9 +28,6 @@ class VenueValuesData extends Data
         public ?VenueImageData $image,
     ) {}
 
-    /**
-     * Describes a saved Venue, held to the same rules as provider values.
-     */
     public static function fromVenue(Venue $venue): self
     {
         return CatalogProviderData::venueValues(new ProviderEntityValuesInputData(

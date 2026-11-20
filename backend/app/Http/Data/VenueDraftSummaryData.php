@@ -5,10 +5,6 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * The parts of a submitted Venue checked after validation, read without its image so a
- * malformed image is reported on its own field.
- */
 class VenueDraftSummaryData extends Data
 {
     public function __construct(

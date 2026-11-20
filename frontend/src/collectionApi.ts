@@ -42,7 +42,7 @@ export function createCollectionClient(baseUrl: string, fetcher: typeof fetch = 
               const label = path.startsWith('pendingCatalog.event') ? 'Performance' : path.startsWith('pendingCatalog.venue') || path.startsWith('venue') ? 'Venue' : path.startsWith('pendingCatalog.tours') ? 'Tour' : path.startsWith('pendingCatalog.artists') ? 'Artist' : path.startsWith('concert.date') ? 'Date' : 'Concert'
               return Array.isArray(values) ? values.filter((v): v is string => typeof v === 'string' && v.length <= 500).slice(0, 1).map(v => `${label}: ${v}`) : []
             }).join(' ')
-          } catch { /* Keep the known rejected-save status when its optional details are unreadable. */ }
+          } catch {}
         }
         throw new CollectionError(response.status, detail || messages[response.status] || 'The collection service is unavailable. Your changes were not confirmed. Reload before retrying.')
       }

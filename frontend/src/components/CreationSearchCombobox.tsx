@@ -21,7 +21,6 @@ type Props = {
 
 type ResultItem = { key: string; label: string; detail: string; source: string }
 
-/** Result rows are named by their label and described by their detail, so tools can find each option by role and name. The list takes its name from the combobox label. */
 export function CreationResults({ items, loading, statusId }: { items: ResultItem[]; loading: boolean; statusId?: string }) {
   return <ListBox items={items} aria-busy={loading} className="creation-aria-options">
     {item => <ListBoxItem id={item.key} textValue={item.label} className={item.key === 'status' ? 'creation-status creation-placeholder' : item.key === 'create' ? 'creation-manual' : ''}>
@@ -46,8 +45,6 @@ export function CreationSearchCombobox({ label, query, rows, status, loading, ac
     value={selected} onChange={key => { if (key !== null) { setSelected(String(key)); onPick(String(key)) } }}
     menuTrigger="focus" allowsCustomValue allowsEmptyCollection shouldFocusWrap={false}
     onOpenChange={open => {
-      // A result starts a review; it is not a persistent selection in this field.
-      // Clear it so dismissing a review allows choosing the same result again.
       if (!open) setSelected(null)
       onOpenChange(open)
     }}>

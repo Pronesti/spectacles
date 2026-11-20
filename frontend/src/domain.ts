@@ -49,7 +49,6 @@ export function formatDate(date: EventDate, long = false): string {
   return `${month} ${String(date.day).padStart(2, '0')}, ${date.year}`
 }
 
-/** Formats a draft's `YYYY`, `YYYY-MM` or `YYYY-MM-DD` text the way people say it, so it is not read digit by digit. */
 export function formatDateText(dateText: string): string {
   if (!dateText.trim()) return 'Date to confirm'
   const [year, month, day] = dateText.split('-').map(Number)
@@ -66,7 +65,6 @@ export function relation(date: EventDate, today: string): DateRelation {
 export function daysUntil(date: EventDate, today: string): number | null {
   const key = dateKey(date)
   if (!key) return null
-  // Compare calendar days, independent of daylight-saving transitions and browser timezone.
   return Math.round((Date.parse(`${key}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
 }
 
@@ -113,7 +111,6 @@ function validCatalogRefs(value: unknown, count: number): boolean {
   return value.tours.every(tour => record(tour) && text(tour.name) && tour.name.trim() && (tour.catalogId === null || publicUuid(tour.catalogId)))
 }
 
-// Saved demo data is an external input too. Never replace an unreadable saved collection silently.
 export function decodeWorkspace(raw: string): Workspace | null {
   try {
     const data: unknown = JSON.parse(raw)

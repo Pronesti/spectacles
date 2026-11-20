@@ -7,9 +7,6 @@ use App\Models\VenueProviderId;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
-/**
- * A saved Venue described with its provider identities, for provider lookups.
- */
 class CatalogVenueData extends Data
 {
     /**

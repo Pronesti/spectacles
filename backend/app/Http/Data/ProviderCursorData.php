@@ -4,10 +4,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * Where a paginated setlist.fm scan continues: the API page, the row within it,
- * and how many rows the whole search has already examined.
- */
 class ProviderCursorData extends Data
 {
     public function __construct(

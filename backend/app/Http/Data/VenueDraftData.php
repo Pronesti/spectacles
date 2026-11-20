@@ -5,9 +5,6 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * A Venue submitted with a concert: either a saved Venue's catalog id or new Venue details.
- */
 class VenueDraftData extends Data
 {
     /**
@@ -35,8 +32,6 @@ class VenueDraftData extends Data
     }
 
     /**
-     * The attributes a new Venue is created with.
-     *
      * @return array<string, mixed>
      */
     public function attributes(): array

@@ -5,9 +5,6 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * What a performance search row's locator proof binds: the setlist and the search period.
- */
 class ProviderLocatorData extends Data
 {
     public function __construct(

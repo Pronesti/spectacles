@@ -19,8 +19,6 @@ class SetlistFmClient
     }
 
     /**
-     * Reads one setlist.fm API document as its payload Data class.
-     *
      * @template TPayload of Data
      *
      * @param  class-string<TPayload>  $payloadClass

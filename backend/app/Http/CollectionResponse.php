@@ -10,9 +10,6 @@ use Illuminate\Http\Request;
 
 class CollectionResponse
 {
-    /**
-     * Renders the viewer's current collection.
-     */
     public static function for(Request $request): JsonResponse
     {
         $viewer = $request->user() ?? throw new AuthenticationException;

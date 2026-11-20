@@ -6,11 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * The encrypted v2 proof envelope for a provider selection; read back unchecked.
- *
- * The payload stays decoded JSON because its class depends on `kind`.
- */
 class ProviderProofData extends Data
 {
     /**

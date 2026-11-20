@@ -71,7 +71,6 @@ class VenueDraftResolver
         }
         abort_if(count($parents) > 1, 409, 'These identities belong to different saved Venues. Review the Venue selections.');
         $parent = array_values($parents)[0] ?? null;
-        // A confirmed association can add a new explicit handle without changing shared Venue facts.
         if ($parent !== null) {
             foreach ($refs as $ref) {
                 $existing = VenueProviderId::where($ref->tuple())->first();

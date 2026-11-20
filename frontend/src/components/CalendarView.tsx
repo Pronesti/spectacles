@@ -6,7 +6,6 @@ import stagePhoto from '../assets/concert-stage.png'
 import { Icon } from './Icon'
 import { ConcertList } from './ConcertList'
 
-/** Reads a calendar key such as 2026-11-01 as "Sunday, November 1, 2026" for screen readers. */
 const spokenDate = (key: string) => new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`))
 
 export function CalendarView({ concerts, venues, today, onOpen, onAdd }: { concerts: Concert[]; venues: Venue[]; today: string; onOpen: (concert: Concert) => void; onAdd: (date?: string) => void }) {

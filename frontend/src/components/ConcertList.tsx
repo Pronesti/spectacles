@@ -8,7 +8,6 @@ export function DateBlock({ concert, today }: { concert: Concert; today: string 
   return <div className={`date-block ${relation(concert.date, today)}`}><span className="sr-only">{formatDate(concert.date)}</span><span aria-hidden="true">{month}</span><strong aria-hidden="true">{concert.date.day === null ? '—' : String(concert.date.day).padStart(2, '0')}</strong><small aria-hidden="true">{concert.date.year ?? 'TBC'}</small></div>
 }
 
-/** `emptyHeading` keeps the empty state's heading one level below the section that contains the list. */
 export function ConcertList({ concerts, venues, today, onOpen, onEdit, onTicket, compact = false, emptyHeading: EmptyHeading = 'h2' }: {
   concerts: Concert[]; venues: Venue[]; today: string; onOpen: (concert: Concert) => void;
   onEdit?: (concert: Concert) => void; onTicket?: (concert: Concert) => void; compact?: boolean; emptyHeading?: 'h2' | 'h3' | 'h4';

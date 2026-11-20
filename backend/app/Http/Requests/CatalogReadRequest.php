@@ -26,8 +26,6 @@ class CatalogReadRequest extends FormRequest
     }
 
     /**
-     * The catalog named by the `catalog.{catalog}.*` route serving this request.
-     *
      * @return 'events'|'artists'|'venues'|'songs'|'tours'
      */
     public function catalog(): string
@@ -129,10 +127,6 @@ class CatalogReadRequest extends FormRequest
         });
     }
 
-    /**
-     * The validated catalog filter. The after-validation checks build it from input instead,
-     * because `validated()` cannot be called while validation is still running.
-     */
     public function filter(): CatalogFilterData
     {
         return CatalogFilterData::from($this->validated('filter', []));

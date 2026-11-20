@@ -9,14 +9,6 @@ use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
 
-/**
- * Fakes outbound provider requests through Saloon's global mock client.
- *
- * Stubs match the full request URL, query string included, with `*` wildcards.
- * Callable stubs and assertion callbacks receive the outgoing request as an
- * `Illuminate\Http\Client\Request`, so they can read `url()`, headers and query
- * parameters. The first stub that returns a response wins.
- */
 class ProviderHttp
 {
     /** @var list<callable(RecordedRequest): ?MockResponse> */

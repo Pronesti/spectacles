@@ -1,4 +1,3 @@
-/* The image references and extraction notes are in frontend/design/. */
 .app-shell {
   min-height: 100vh
 }
@@ -3427,7 +3426,6 @@ input[type=checkbox] {
   }
 }
 
-/* Labeled concert search in the account controls. */
 .topbar-right {
   gap: 12px;
 }
@@ -3534,7 +3532,6 @@ input[type=checkbox] {
   outline: 2px solid var(--ink);
 }
 
-/* Venue totals share the heading area without adding a toolbar row. */
 fieldset:has(.venue-total) { position: relative; }
 .venue-total {
   position: absolute;
@@ -3552,7 +3549,6 @@ fieldset:has(.venue-total) { position: relative; }
   .venue-total { top: 0; }
 }
 
-/* Keep the map workspace inside the available viewport. */
 .main-shell main.venue-map-page {
   height: calc(100dvh - 77px);
   max-height: calc(100dvh - 77px);
@@ -3686,7 +3682,6 @@ fieldset:has(.venue-total) { position: relative; }
 }
 .venue-total strong { color: var(--ink); font-weight: 750; font-size: 18px; }
 
-/* Fit every week of the selected month within the calendar workspace. */
 .main-shell main.calendar-page {
   height: calc(100dvh - 77px);
   box-sizing: border-box;
@@ -3742,7 +3737,6 @@ fieldset:has(.venue-total) { position: relative; }
   .calendar-page .date-legend { grid-column: 1 / -1; justify-self: end; }
 }
 
-/* Readable breadcrumb with the active section's navigation icon. */
 .breadcrumb { font-size: 17px; gap: 10px; }
 .breadcrumb > span { color: #5e6356; }
 .breadcrumb > strong { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; }

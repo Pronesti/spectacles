@@ -21,10 +21,6 @@ export function AccountMenu({ user, busy, onProfile, onAuth, onSignOut }: {
   const menuRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLElement>(null)
   const name = user?.name ?? 'Guest'
-  /**
-   * The popover stays non-modal so outside clicks still reach their target, which means it must close itself on them.
-   * A press on the trigger is swallowed so React Aria does not reopen the menu it just closed on blur.
-   */
   useEffect(() => {
     if (!open) { return }
     const closeOnOutsidePointer = (event: PointerEvent) => {
@@ -41,7 +37,6 @@ export function AccountMenu({ user, busy, onProfile, onAuth, onSignOut }: {
       <AccountTrigger name={name} busy={busy} open={open} />
       <Popover className="account-menu-panel" placement="bottom end" offset={12} isNonModal ref={panelRef}>
         <div className="account-menu-identity"><Avatar name={name} /><div><strong>{name}</strong>{user && <span>{user.email}</span>}<small>{user ? 'Signed in' : 'Session expired'}</small></div></div>
-        {/* Prevent page scrolling from dismissing the popover while Menu handles Home/End focus. */}
         <div onKeyDownCapture={event => { if (event.key === 'Home' || event.key === 'End') event.preventDefault() }}><RootMenuTriggerStateContext.Consumer>{state => <Menu className="account-menu-items" aria-label="Account" aria-labelledby="" autoFocus={state?.focusStrategy ?? 'first'} shouldFocusWrap>
           {user ? <>
             <MenuItem id="profile" textValue="Your profile" isDisabled={busy} onAction={onProfile}><Icon name="user" size={20} /><span>Your profile</span><Icon name="arrow" size={17} /></MenuItem>

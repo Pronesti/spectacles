@@ -5,9 +5,6 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * A submitted setlist entry; catalog ids are omitted when the entry has none.
- */
 class SetlistEntryDraftData extends Data
 {
     use CopiesWithChanges;

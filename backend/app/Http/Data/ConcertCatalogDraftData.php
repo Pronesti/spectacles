@@ -6,9 +6,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * The catalog records a submitted concert points at; null ids are still to be created.
- */
 class ConcertCatalogDraftData extends Data
 {
     use CopiesWithChanges;

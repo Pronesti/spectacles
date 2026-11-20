@@ -19,8 +19,6 @@ use Illuminate\Http\JsonResponse;
 class MusicBrainzSearch
 {
     /**
-     * Searches MusicBrainz for one kind of entity and marks the results already saved locally.
-     *
      * @param  'artist'|'work'|'series'  $kind
      */
     public function respond(MusicBrainzSearchRequest $request, string $kind): JsonResponse
@@ -65,8 +63,6 @@ class MusicBrainzSearch
     }
 
     /**
-     * The saved MusicBrainz identities among these ids, keyed by id, with their catalog record loaded.
-     *
      * @template TReference of Model
      *
      * @param  Builder<TReference>  $references

@@ -12,8 +12,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 class CatalogListing
 {
     /**
-     * Matches the term as a case-insensitive substring of any of the columns.
-     *
      * @param  Builder<covariant Model>  $query
      * @param  list<literal-string>  $columns
      * @return Builder<covariant Model>
@@ -32,8 +30,6 @@ class CatalogListing
     }
 
     /**
-     * Loads the requested includes and pages the records by their display column.
-     *
      * @template TModel of Model
      *
      * @param  Builder<TModel>  $query

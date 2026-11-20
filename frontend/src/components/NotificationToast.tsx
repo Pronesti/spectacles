@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react'
 import { Button, Text, UNSTABLE_Toast as Toast, UNSTABLE_ToastContent as ToastContent, UNSTABLE_ToastQueue as ToastQueue, UNSTABLE_ToastRegion as ToastRegion } from 'react-aria-components'
 import { Icon } from './Icon'
 
-// Keep the installed preview Toast API behind one adapter. App owns replacement,
-// the five-second status timeout, and the persistent Undo transaction.
 export function NotificationToast({ message, onUndo, onDismiss }: { message: string; onUndo?: () => void; onDismiss: () => void }) {
   const [queue] = useState(() => new ToastQueue<string>({ maxVisibleToasts: 1 }))
   useEffect(() => {

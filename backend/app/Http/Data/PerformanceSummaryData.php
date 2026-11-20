@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * One row of a setlist.fm performance search.
- */
 class PerformanceSummaryData extends Data
 {
     public function __construct(

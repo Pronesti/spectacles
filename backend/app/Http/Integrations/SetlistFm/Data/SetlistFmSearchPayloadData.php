@@ -7,9 +7,6 @@ namespace App\Http\Integrations\SetlistFm\Data;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
-/**
- * A `search/setlists` response page.
- */
 class SetlistFmSearchPayloadData extends Data
 {
     /**

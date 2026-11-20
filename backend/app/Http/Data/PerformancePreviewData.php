@@ -4,9 +4,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * A performance search row expanded with everything needed to save it.
- */
 class PerformancePreviewData extends Data
 {
     public function __construct(

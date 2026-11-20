@@ -6,24 +6,17 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * Catalog records a concert save may create, keyed by client-chosen UUIDs, and
- * the provider proofs that identify them.
- */
 class PendingCatalogData extends Data
 {
-    /**
-     * Each draft map and the provider kind its proofs name, in the order drafts are checked.
-     */
     public const DRAFT_KINDS = ['artists' => 'artist', 'songs' => 'work', 'tours' => 'series'];
 
     /**
      * @param  array<string, PendingArtistData>  $artists
      * @param  array<string, PendingSongData>  $songs
-     * @param  array<int|string, string>  $lineup  concert artist position to pending Artist key
-     * @param  array<string, PendingEntryData>  $entries  setlist entry id to pending keys
+     * @param  array<int|string, string>  $lineup
+     * @param  array<string, PendingEntryData>  $entries
      * @param  Optional|array<string, PendingTourData>  $tours
-     * @param  Optional|array<int|string, string>  $tourChoices  concert tour position to pending Tour key
+     * @param  Optional|array<int|string, string>  $tourChoices
      */
     public function __construct(
         #[DataCollectionOf(PendingArtistData::class)]
@@ -80,8 +73,6 @@ class PendingCatalogData extends Data
     }
 
     /**
-     * Whether a draft in a map checked earlier already uses this key.
-     *
      * @param  'artists'|'songs'|'tours'  $map
      */
     public function claimsKeyBefore(string $map, int|string $key): bool
@@ -99,8 +90,6 @@ class PendingCatalogData extends Data
     }
 
     /**
-     * Whether the lineup, the tour choices or a setlist entry refers to this draft.
-     *
      * @param  'artists'|'songs'|'tours'  $map
      */
     public function refersTo(string $map, int|string $key): bool

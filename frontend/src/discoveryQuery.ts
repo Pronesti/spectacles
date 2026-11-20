@@ -1,7 +1,5 @@
 import { tourSuggestionKey } from './catalogProviders.ts'
 import type { TourSearchSuggestion } from './catalogProviders.ts'
-// Older recovery snapshots stored local and source searches separately. Keep both
-// until the owner explicitly chooses the recovered source text.
 export function discoveryQuery(primary: string, source: string) {
   return { value: primary, alternative: source && primary !== source ? source : null }
 }

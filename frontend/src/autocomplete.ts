@@ -16,7 +16,6 @@ export function autocompleteKey(state: AutocompleteState, key: string, keys: str
   return { state: { ...state, activeKey }, pickKey: null, preventDefault: false }
 }
 
-/** Automatic fallback requires an empty catalog; explicit source reads survive local failures. */
 export async function searchEntity<Local extends { total: number }, Remote>(options: {
   query: string; signal: AbortSignal; providerEnabled: boolean; externalRequested?: boolean;
   local: (query: string, perPage: number, signal: AbortSignal) => Promise<Local>;

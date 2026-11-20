@@ -29,19 +29,16 @@ export function EventCatalogPicker({ catalog, queryControl, recoverDraft = false
   }
   useEffect(() => {
     if (recoverDraft && selectedId && catalog.enabled) choose({ id: selectedId })
-    // A restored preview reloads only when its authorized session becomes available.
     // oxlint-disable-next-line react/exhaustive-deps
   }, [catalog.enabled, catalog.sessionKey])
   useEffect(() => {
     if (requestedId) choose({ id: requestedId })
-    // Only a fresh unified-list choice starts this read.
     // oxlint-disable-next-line react/exhaustive-deps
   }, [requestedId])
   const dismiss = () => { latest.cancel(); setState(null); if (recoverDraft) setSelectedId(null); onDismiss?.() }
   const current = catalog.enabled && state?.session === catalog.sessionKey ? state : null
   useEffect(() => {
     if (applyOnSelect && current?.event) { onUse(current.event); dismiss() }
-    // A completed preview may already be open when direct selection is enabled.
     // oxlint-disable-next-line react/exhaustive-deps
   }, [applyOnSelect, current?.event])
   return <section>{!hideSearch && (musicbrainz ? <EntityAutocomplete queryControl={queryControl} recoveryQuery={recoverDraft ? "eventQuery" : undefined} kind="events" label={queryControl ? "Find Event" : "Find an existing Event"} catalog={catalog} musicbrainz={musicbrainz} onPick={option => { if (option.source === 'catalog' && option.kind === 'events') choose(option.row); if (option.source === 'create') { dismiss(); onCreate?.() } }} /> : <CatalogPicker catalog={catalog} kind="events" label={queryControl ? "Find Event" : "Find an existing Event"} onPick={event => choose(event)} />)}

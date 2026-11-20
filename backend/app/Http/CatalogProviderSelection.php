@@ -18,14 +18,8 @@ use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * Issues and reads the encrypted proofs that bind a provider selection to what the server offered.
- */
 class CatalogProviderSelection
 {
-    /**
-     * Signs a payload after checking it against the rules its kind allows.
-     */
     public function issue(string $kind, Data $payload): string
     {
         $payload = $this->payload($kind, $payload);
@@ -72,9 +66,6 @@ class CatalogProviderSelection
         return $this->read($proof, 'venue', $path);
     }
 
-    /**
-     * Reads a Tour proof, including legacy MusicBrainz series proofs, and returns the Tour identity.
-     */
     public function tour(string $proof, string $path): ProviderRefData
     {
         try {
@@ -90,11 +81,6 @@ class CatalogProviderSelection
     }
 
     /**
-     * Normalizes an untrusted payload to the Data class its kind allows.
-     *
-     * A decrypted payload arrives as decoded JSON; one about to be signed arrives as Data
-     * and is checked by the same rules.
-     *
      * @param  Data|array<mixed>  $payload
      * @return ($kind is 'performance' ? ProviderPerformanceData : ($kind is 'locator' ? ProviderLocatorData : ($kind is 'tour' ? ProviderTourData : ProviderVenueData)))
      */
@@ -110,8 +96,6 @@ class CatalogProviderSelection
     }
 
     /**
-     * Uses a payload that is already the kind's input class as is, and hydrates anything else.
-     *
      * @template TInput of Data
      *
      * @param  class-string<TInput>  $class

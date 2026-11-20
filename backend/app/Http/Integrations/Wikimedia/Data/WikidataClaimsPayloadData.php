@@ -8,9 +8,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Data;
 
-/**
- * The entity claims this app reads: P18, the image property.
- */
 class WikidataClaimsPayloadData extends Data
 {
     /**

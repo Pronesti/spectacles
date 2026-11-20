@@ -6,11 +6,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * A Venue offered by a provider, with the other identities and setlist.fm
- * pages known for the same place. The local match and selection proof are only
- * present once the Venue is offered to the viewer.
- */
 class ProviderVenueData extends Data
 {
     use CopiesWithChanges;
@@ -33,8 +28,6 @@ class ProviderVenueData extends Data
     ) {}
 
     /**
-     * The primary identity followed by the linked ones.
-     *
      * @return list<ProviderRefData>
      */
     public function identities(): array
@@ -43,8 +36,6 @@ class ProviderVenueData extends Data
     }
 
     /**
-     * setlist.fm venue pages keyed by venue ID.
-     *
      * @return array<string, string>
      */
     public function sourceUrls(): array

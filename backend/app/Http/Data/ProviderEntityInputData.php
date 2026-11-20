@@ -7,9 +7,6 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
-/**
- * An unchecked provider Artist, Tour or Venue; `CatalogProviderData::entity()` decides which it is.
- */
 class ProviderEntityInputData extends Data
 {
     /**

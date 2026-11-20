@@ -68,9 +68,6 @@ class SetlistFmApi
         }, true);
     }
 
-    /**
-     * Maps an API venue to the Venue entity input the validator checks.
-     */
     private function venueInput(?SetlistFmVenuePayloadData $venue): ProviderEntityInputData
     {
         $country = $venue?->city?->country?->code;
@@ -82,9 +79,6 @@ class SetlistFmApi
         );
     }
 
-    /**
-     * Maps an API setlist to the performance input the validator checks.
-     */
     private function performance(SetlistFmSetlistPayloadData $setlist): ProviderPerformanceData
     {
         if (! $setlist->artist instanceof SetlistFmArtistPayloadData || ! $setlist->venue instanceof SetlistFmVenuePayloadData || $setlist->eventDate === null || ! preg_match('/^(\d{2})-(\d{2})-(\d{4})$/D', $setlist->eventDate, $parts)) {

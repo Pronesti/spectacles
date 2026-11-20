@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * An unchecked performance locator proof payload.
- */
 class ProviderLocatorInputData extends Data
 {
     public function __construct(

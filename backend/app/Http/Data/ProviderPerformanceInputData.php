@@ -5,9 +5,6 @@ namespace App\Http\Data;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
-/**
- * An unchecked setlist.fm performance; an absent tour name stays absent.
- */
 class ProviderPerformanceInputData extends Data
 {
     public function __construct(

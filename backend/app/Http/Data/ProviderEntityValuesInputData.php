@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * Unchecked values of a provider Artist, Tour or Venue; each kind reads only its own fields.
- */
 class ProviderEntityValuesInputData extends Data
 {
     /**

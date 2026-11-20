@@ -18,7 +18,6 @@ export function WizardSetlistStep({ state, onChange, onEditingChange, catalog, m
   useEffect(() => { onEditingChange(!!editing); return () => onEditingChange(false) }, [editing, onEditingChange])
   const addSong = useRef<HTMLButtonElement>(null), commitRow = useRef<HTMLButtonElement>(null), review = useRef<HTMLDivElement>(null)
   const entrySummaryId = useId()
-  // Picking, confirming or closing an entry removes the control that had focus; continue from what replaced it.
   useRescueFocus(() => !editing ? addSong.current : song || artist ? review.current : commitRow.current)
   const rows = state.draft.concert.setlist
   const updateRows = (setlist: WizardEntry[]) => onChange({ ...state, draft: { ...state.draft, concert: { ...state.draft.concert, setlist } } })

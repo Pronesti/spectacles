@@ -35,7 +35,6 @@ function OwnedConcertWizard({ owner = '', venues, initialDate, catalog, musicbra
   useEffect(() => { if (error) errorMessage.current?.focus() }, [error])
   useEffect(() => { heading.current?.focus() }, [state.step])
   const form = useRef<HTMLFormElement>(null)
-  // Steps move focus to what replaced a removed control; anything they do not cover returns to the step heading.
   useEffect(() => {
     const root = form.current
     if (!root || typeof MutationObserver === 'undefined') return

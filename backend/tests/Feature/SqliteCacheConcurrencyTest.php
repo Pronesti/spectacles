@@ -11,11 +11,6 @@ class SqliteCacheConcurrencyTest extends TestCase
 
     private const int HITS = 40;
 
-    /**
-     * Parallel requests share one rate limiter counter on the SQLite database cache store.
-     * A deferred transaction that reads the counter and then upgrades to a write lock fails
-     * at once with "database is locked", which turned MusicBrainz searches into 500s.
-     */
     public function test_parallel_rate_limiter_hits_on_the_sqlite_cache_store_do_not_fail(): void
     {
         if (! function_exists('proc_open')) {

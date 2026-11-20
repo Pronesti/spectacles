@@ -6,9 +6,6 @@ namespace App\Http\Data;
 
 use Spatie\LaravelData\Data;
 
-/**
- * Unchecked attributed image metadata for a Venue.
- */
 class VenueImageInputData extends Data
 {
     public function __construct(

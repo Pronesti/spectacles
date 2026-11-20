@@ -46,8 +46,6 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Return a value that the test requires to be present, failing the test when it is null.
-     *
      * @template TValue
      *
      * @param  TValue|null  $value
@@ -63,8 +61,6 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Read an array from decoded JSON, failing the test when the value at the dot-notation path is not an array.
-     *
      * @return array<array-key, mixed>
      */
     protected function arrayAt(mixed $document, string|int|null $path = null): array
@@ -78,8 +74,6 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Read a list of arrays from decoded JSON, failing the test when any item at the dot-notation path is not an array.
-     *
      * @return list<array<array-key, mixed>>
      */
     protected function arraysAt(mixed $document, string|int|null $path = null): array
@@ -87,9 +81,6 @@ abstract class TestCase extends BaseTestCase
         return array_map(fn (mixed $item): array => $this->arrayAt($item), array_values($this->arrayAt($document, $path)));
     }
 
-    /**
-     * Read a string from decoded JSON, failing the test when the value at the dot-notation path is not a string.
-     */
     protected function stringAt(mixed $document, string|int $path): string
     {
         $value = data_get($document, $path);
@@ -100,9 +91,6 @@ abstract class TestCase extends BaseTestCase
         return $value;
     }
 
-    /**
-     * Read an integer from decoded JSON, failing the test when the value at the dot-notation path is not an integer.
-     */
     protected function intAt(mixed $document, string|int $path): int
     {
         $value = data_get($document, $path);

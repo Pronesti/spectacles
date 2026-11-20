@@ -7,10 +7,6 @@ namespace App\Http\Integrations\MusicBrainz\Data;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
-/**
- * A MusicBrainz artist, work, series or place as the web service returns it.
- * Every field is optional because callers decide which ones they require.
- */
 class MusicBrainzEntityPayloadData extends Data
 {
     /**
