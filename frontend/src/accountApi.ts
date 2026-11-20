@@ -1,9 +1,9 @@
 export type AuthMode = 'login' | 'register'
-export type AccountUser = { id: string; name: string; email: string; locale: string | null }
+export type AccountUser = { id: string; name: string; email: string; locale: string | null; countryCode: string | null; region: string | null; city: string | null }
 export type Credentials = { name: string; email: string; password: string; confirmation: string }
-export type ProfileDraft = Pick<AccountUser, 'name' | 'email' | 'locale'>
+export type ProfileDraft = Pick<AccountUser, 'name' | 'email' | 'locale' | 'countryCode' | 'region' | 'city'>
 export type ProfilePatch = Partial<ProfileDraft>
-export type AccountErrors = Partial<Record<'name' | 'email' | 'password' | 'confirmation' | 'locale', string>>
+export type AccountErrors = Partial<Record<'name' | 'email' | 'password' | 'confirmation' | 'locale' | 'countryCode' | 'region' | 'city', string>>
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 export function decodeUser(value: unknown): AccountUser {
@@ -11,8 +11,11 @@ export function decodeUser(value: unknown): AccountUser {
   const data = value.data, fields = data.attributes as Record<string, unknown>
   if (data.type !== 'users' || typeof data.id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.id)
     || typeof fields.name !== 'string' || !fields.name.trim() || typeof fields.email !== 'string'
-    || fields.locale !== null && typeof fields.locale !== 'string') throw new Error('Invalid account response')
-  return { id: data.id, name: fields.name, email: fields.email, locale: fields.locale as string | null }
+    || fields.locale !== null && typeof fields.locale !== 'string'
+    || [fields.country_code, fields.region, fields.city].some(value => value !== undefined && value !== null && (typeof value !== 'string' || value.length > 255))
+    || typeof fields.country_code === 'string' && !/^[A-Z]{2}$/.test(fields.country_code)) throw new Error('Invalid account response')
+  const optional = (value: unknown) => typeof value === 'string' ? value : null
+  return { id: data.id, name: fields.name, email: fields.email, locale: fields.locale as string | null, countryCode: optional(fields.country_code), region: optional(fields.region), city: optional(fields.city) }
 }
 export function profileErrors(input: Pick<ProfileDraft, 'name' | 'email'>): AccountErrors {
   const errors: AccountErrors = {}
@@ -33,6 +36,7 @@ export function profileChanges(draft: ProfileDraft, current: AccountUser): Profi
   if (draft.name.trim() !== current.name) changes.name = draft.name.trim()
   if (draft.email.trim() !== current.email) changes.email = draft.email.trim()
   if (draft.locale !== current.locale) changes.locale = draft.locale
+  for (const key of ['countryCode', 'region', 'city'] as const) { const value = draft[key]?.trim() || null; if (value !== (current[key] ?? null)) changes[key] = value }
   return changes
 }
 export class AccountApiError extends Error {
@@ -58,7 +62,8 @@ function fieldsFrom(body: unknown): AccountErrors {
   if (!errors || typeof errors !== 'object' || Array.isArray(errors)) return fields
   for (const [raw, values] of Object.entries(errors)) {
     const key = raw === 'password_confirmation' ? 'confirmation' : raw
-    if (['name', 'email', 'password', 'confirmation', 'locale'].includes(key) && Array.isArray(values) && typeof values[0] === 'string') fields[key as keyof AccountErrors] = values[0]
+    const field = ({ country_code: 'countryCode' } as Record<string, string>)[key] ?? key
+    if (['name', 'email', 'password', 'confirmation', 'locale', 'countryCode', 'region', 'city'].includes(field) && Array.isArray(values) && typeof values[0] === 'string') fields[field as keyof AccountErrors] = values[0]
   }
   return fields
 }
@@ -112,7 +117,8 @@ export function createAccountClient(baseUrl: string, fetcher: typeof fetch = fet
       if (input.name !== undefined) body.name = input.name
       if (input.email !== undefined) body.email = input.email
       if (input.locale !== undefined) body.locale = input.locale
-      return identity(await write('/api/v1/me', 'PATCH', body))
+      const place = { ...(input.countryCode !== undefined ? { country_code: input.countryCode } : {}), ...(input.region !== undefined ? { region: input.region } : {}), ...(input.city !== undefined ? { city: input.city } : {}) }
+      return identity(await write('/api/v1/me', 'PATCH', { ...body, ...place }))
     },
     async logout(): Promise<void> {
       const response = await write('/api/v1/auth/logout', 'POST')

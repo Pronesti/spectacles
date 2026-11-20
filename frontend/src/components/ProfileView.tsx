@@ -7,11 +7,14 @@ import { AccountApiError, accountErrorMessage, profileChanges, profileErrors } f
 import type { AccountErrors, AccountUser, ProfileDraft, ProfilePatch } from '../accountApi'
 import { Avatar } from './Avatar'
 import { Icon } from './Icon'
+import { LocationFields } from './LocationFields'
+import type { CatalogProvidersAccess } from '../catalogProvidersApi'
+import type { Venue } from '../domain'
 
-export function ProfileView({ user, counts, busy, onSave, onCancel }: {
-  user: AccountUser; counts: { concerts: number; artists: number; venues: number }; busy: boolean; onSave: (patch: ProfilePatch) => Promise<AccountUser>; onCancel: () => void
+export function ProfileView({ user, counts, busy, onSave, onCancel, providers, venues = [] }: {
+  providers?: CatalogProvidersAccess; venues?: Venue[]; user: AccountUser; counts: { concerts: number; artists: number; venues: number }; busy: boolean; onSave: (patch: ProfilePatch) => Promise<AccountUser>; onCancel: () => void
 }) {
-  const [draft, setDraft] = useState<ProfileDraft>({ name: user.name, email: user.email, locale: user.locale })
+  const [draft, setDraft] = useState<ProfileDraft>({ name: user.name, email: user.email, locale: user.locale, countryCode: user.countryCode, region: user.region, city: user.city })
   const [errors, setErrors] = useState<AccountErrors>({}), [message, setMessage] = useState('')
   const locked = useRef(false)
   const dirty = Object.keys(profileChanges(draft, user)).length > 0
@@ -33,7 +36,7 @@ export function ProfileView({ user, counts, busy, onSave, onCancel }: {
     try {
       const saved = await onSave(profileChanges(draft, user))
       if (!form.isConnected) return
-      setDraft({ name: saved.name, email: saved.email, locale: saved.locale })
+      setDraft({ name: saved.name, email: saved.email, locale: saved.locale, countryCode: saved.countryCode, region: saved.region, city: saved.city })
       requestAnimationFrame(() => { if (form.isConnected) form.querySelector<HTMLInputElement>('#profile-name')?.focus() })
     }
     catch (error) {
@@ -52,8 +55,11 @@ export function ProfileView({ user, counts, busy, onSave, onCancel }: {
       </div><SelectField id="profile-locale" label="Preferred language" className="account-field" value={draft.locale === null ? 'default' : `locale:${draft.locale}`} onChange={value => change('locale', value === 'default' ? null : value.slice('locale:'.length))} isDisabled={busy} error={errors.locale} description="Saves your preference. The current interface is in English." options={[
         { id: 'default', label: 'Application default' }, { id: 'locale:en', label: 'English' },
         ...(legacyLocale ? [{ id: `locale:${legacyLocale}`, label: `${legacyLocale} (current saved preference)` }] : []),
-      ]} /></div>
-      <p className="profile-local-note"><Icon name="user" size={15} />Name, email, and language are saved to your account.</p>
+      ]} /><fieldset className="profile-location"><legend>Where you usually go to concerts</legend><p className="hint">New concerts start with this location, so nearby shows are suggested first.</p>
+        <LocationFields idPrefix="profile" fieldClassName="account-field" value={{ countryCode: draft.countryCode, region: draft.region, city: draft.city }} isDisabled={busy} providers={providers} known={venues} onChange={place => { setDraft(current => ({ ...current, countryCode: place.countryCode, region: place.region, city: place.city })); setErrors({}); setMessage('') }} />
+        {(errors.countryCode || errors.region || errors.city) && <small className="field-error">{errors.countryCode || errors.region || errors.city}</small>}
+      </fieldset></div>
+      <p className="profile-local-note"><Icon name="user" size={15} />Name, email, language, and location are saved to your account.</p>
       <div className="profile-form-actions"><Button className="button secondary" type="button" onPress={onCancel}>Cancel</Button><Button className="button primary" type="submit" isDisabled={!dirty}>{busy ? 'Saving…' : 'Save changes'}<Icon name="arrow" size={17} /></Button></div>
     </fieldset>
   </Form><aside className="profile-story" aria-label="Your story so far"><Icon name="music" size={24} /><p className="eyebrow">YOUR COLLECTION</p><h2>Your story,<br />so far<span>.</span></h2><p>Your concerts, artists, and venues from the database.</p><div className="profile-story-stats">{[[counts.concerts, 'Concerts'], [counts.artists, 'Artists'], [counts.venues, 'Venues']].map(([count, label]) => <div key={label}><strong>{count}</strong><span><b>{label}</b><small>Your account collection</small></span></div>)}</div></aside></div>

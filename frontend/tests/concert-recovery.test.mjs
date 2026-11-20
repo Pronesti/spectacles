@@ -164,3 +164,11 @@ test('a manual Event choice and its entered name survive reload', () => {
  const restored=openRecovery(A,undefined,storage).snapshot.state.draft
  assert.equal(restored.manualEvent,true);assert.equal(restored.concert.title,'My Event')
 })
+test('a wizard seeded with a home place and an earliest date survives a reload',()=>{
+ const storage=store(),first=openRecovery(A,undefined,storage),place={countryCode:'AR',region:'Buenos Aires',city:'La Plata',cityId:'3432043',stateCode:'01'}
+ first.changeState({...first.snapshot.state,draft:{...first.snapshot.state.draft,place,firstDate:'1964-08-23',dateText:'1964-08-23'}})
+ const restored=openRecovery(A,undefined,storage)
+ assert.equal(restored.restored,true);assert.deepEqual(restored.snapshot.state.draft.place,place);assert.equal(restored.snapshot.state.draft.firstDate,'1964-08-23')
+ const bad=JSON.parse(storage.getItem(recoveryKey(A)));bad.state.draft.place.countryCode='ARG'
+ assert.equal(decodeRecovery(JSON.stringify(bad),A),null)
+})

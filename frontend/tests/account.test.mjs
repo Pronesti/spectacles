@@ -35,7 +35,7 @@ test('profile exposes supported fields and account collection statistics', () =>
   for (const id of ['profile-name', 'profile-email', 'profile-locale']) assert.ok(html.includes(`id="${id}"`))
   assert.match(html, /elodie@example.com/)
   assert.match(html, /Concerts/)
-  assert.doesNotMatch(html, /profile-city|profile-bio|type="file"|Change photo|Avatar color/)
+  assert.doesNotMatch(html, /profile-bio|type="file"|Change photo|Avatar color/)
   assert.match(render(Avatar, { name: user.name }), /É/)
 })
 test('initial application render checks the session without showing a fabricated identity', () => {

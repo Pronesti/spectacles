@@ -41,3 +41,23 @@
 @media (max-width: 700px) {
   .form-body :is(.form-select, .entry-select) > .select-trigger { font-size: 16px; }
 }
+.location-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; min-width: 0; }
+.location-fields .location-city > .location-combo { cursor: text; }
+.location-fields .location-city > .location-combo:focus-within { outline: 2px solid #8ba84e; outline-offset: 2px; }
+.location-fields .location-city .location-combo > input { flex: 1; min-width: 0; width: auto; min-height: 0; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; outline: none; }
+.location-fields .location-city .location-combo > input::placeholder { color: inherit; opacity: 1; }
+.location-combo-toggle { display: grid; place-items: center; flex-shrink: 0; margin: -12px -12px -12px 0; padding: 12px; border: 0; background: none; color: inherit; cursor: pointer; }
+.account-field .location-combo-toggle { margin-right: -14px; padding-inline: 14px; }
+.location-status { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.location-empty { display: block; padding: 11px 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.location-popover .select-option { grid-template-columns: minmax(0, 1fr) auto; }
+.location-popover .select-option small { color: var(--muted); font-weight: 400; }
+.profile-location { border: 0; padding: 0; margin: 4px 0 0; display: grid; gap: 12px; min-width: 0; }
+.profile-location > legend { padding: 0; margin-bottom: 2px; font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--ink); }
+.profile-location > .hint { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.profile-location .location-fields { grid-template-columns: 1fr; gap: 16px; }
+.concert-creation .event-location { display: block; }
+.concert-creation .location-fields > * > :is(label, span:first-child) { font-size: 14px; font-weight: 600; line-height: normal; }
+.concert-creation .location-status { color: var(--creation-muted); font-size: 13px; }
+.first-date-status { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+@media (max-width: 700px) { .location-fields, .profile-location .location-fields { grid-template-columns: 1fr; gap: 16px; } }

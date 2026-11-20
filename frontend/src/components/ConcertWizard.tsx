@@ -4,9 +4,10 @@ import type { CatalogProvidersAccess } from '../catalogProvidersApi'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { creationStepError } from '../creationPolicy'
-import { finishWizard, moveWizard, wizardStepSummary, wizardSteps, validArtistDraft, validTourDraft } from '../concertWizard'
+import { finishWizard, withHomePlace, moveWizard, wizardStepSummary, wizardSteps, validArtistDraft, validTourDraft } from '../concertWizard'
 import type { PendingCatalog, WizardState, WizardStep } from '../concertWizard'
 import type { Concert, Venue } from '../domain'
+import type { Place } from '../places'
 import type { CatalogAccess } from './CatalogPicker'
 import type { MusicBrainzAccess } from './EntityAutocomplete'
 import { validVenueDraft } from '../venueDraft'
@@ -19,10 +20,10 @@ import { WizardEventStep } from './WizardEventStep'
 import { WizardSetlistStep } from './WizardSetlistStep'
 import { focusWasLost } from '../focusRescue'
 import '../wizard.css'
-function OwnedConcertWizard({ owner = '', attendedEventIds, venues, initialDate, catalog, musicbrainz, providers, busy = false, disabled = false, onSignIn, onReloadCollection, onClose, onSave }: { owner?: string; attendedEventIds?: ReadonlySet<string>; venues: Venue[]; initialDate?: string; catalog: CatalogAccess; musicbrainz: MusicBrainzAccess; providers?: CatalogProvidersAccess; busy?: boolean; disabled?: boolean; onSignIn?: () => void; onReloadCollection?: () => void; onClose: () => void; onSave: (concert: Concert, venue?: Venue, pendingCatalog?: PendingCatalog) => Promise<void> }) {
+function OwnedConcertWizard({ owner = '', homePlace, attendedEventIds, venues, initialDate, catalog, musicbrainz, providers, busy = false, disabled = false, onSignIn, onReloadCollection, onClose, onSave }: { owner?: string; homePlace?: Place; attendedEventIds?: ReadonlySet<string>; venues: Venue[]; initialDate?: string; catalog: CatalogAccess; musicbrainz: MusicBrainzAccess; providers?: CatalogProvidersAccess; busy?: boolean; disabled?: boolean; onSignIn?: () => void; onReloadCollection?: () => void; onClose: () => void; onSave: (concert: Concert, venue?: Venue, pendingCatalog?: PendingCatalog) => Promise<void> }) {
   const [recovery] = useState(() => openRecovery(owner, initialDate))
   const [, refreshRecovery] = useState(0)
-  const [state, updateState] = useState(() => recovery.snapshot.state)
+  const [state, updateState] = useState(() => withHomePlace(recovery.snapshot.state, homePlace))
   const setState = (value: typeof state) => { recovery.changeState(value); updateState(value); refreshRecovery(n => n + 1) }
   const [error, setError] = useState(''), [editing, setEditing] = useState(false)
   const continueAction = useRef<(() => WizardState | null) | null>(null)

@@ -5,6 +5,8 @@ import type { CatalogChoice, SetlistEntry, Venue } from './domain.ts'
 import { formatDate, todayKey } from './domain.ts'
 import type { CatalogEvent } from './catalog.ts'
 import type { SetlistImportEntry } from './catalogProviders.ts'
+import type { Place } from './places.ts'
+import { hasPlace } from './places.ts'
 import { catalogUuid } from './catalog.ts'
 export type ArtistDraftInput = { name: string; type: string | null; disambiguation: string | null; selection: string | null }
 export type SongDraftInput = { title: string; disambiguation: string | null; selection: string | null }
@@ -29,7 +31,7 @@ export function wizardStepSummary(state: WizardState, step: WizardStep, venues: 
 export type ProviderBinding = { key: string; ref: ProviderRef; selection: string; linkedRefs?: ProviderRef[]; url?: string; venueUrl?: string; venueSources?: import('./catalogProviders.ts').VenueSource[] }
 export type LineupReview = { tour?: { artists: WizardArtistChoice[] }; event?: { artists: WizardArtistChoice[]; tours: WizardTourChoice[] } }
 export type SetlistImport = { status: 'pending'; eventId: string } | { status: 'offered'; rows: WizardEntry[] }
-export type WizardDraft = { setlistImport?: SetlistImport; importedSetlist?: WizardEntry[]; eventChoicePending?: boolean; manualEvent?: boolean; lineupReview?: LineupReview; providerEvent?: ProviderBinding; providerVenue?: ProviderBinding } & Omit<ConcertDraft, 'artists' | 'tours' | 'concert'> & { artists: WizardArtistChoice[]; tours: WizardTourChoice[]; concert: Omit<ConcertDraft['concert'], 'setlist'> & { setlist: WizardEntry[] } }
+export type WizardDraft = { place?: Place; firstDate?: string; setlistImport?: SetlistImport; importedSetlist?: WizardEntry[]; eventChoicePending?: boolean; manualEvent?: boolean; lineupReview?: LineupReview; providerEvent?: ProviderBinding; providerVenue?: ProviderBinding } & Omit<ConcertDraft, 'artists' | 'tours' | 'concert'> & { artists: WizardArtistChoice[]; tours: WizardTourChoice[]; concert: Omit<ConcertDraft['concert'], 'setlist'> & { setlist: WizardEntry[] } }
 export type WizardState = { step: WizardStep; draft: WizardDraft }
 export type WizardSubmission = { concert: ConcertDraft['concert']; venue?: Venue; pendingCatalog?: PendingCatalog }
 export type ConcertTiming = 'past' | 'upcoming'
@@ -39,7 +41,8 @@ export function withAttendanceDefaults(previous: WizardState | null, next: Wizar
   if (!timing || previous && timing === concertTiming(previous.draft.dateText, today)) return next
   return { ...next, draft: { ...next.draft, concert: { ...next.draft.concert, interested: timing === 'upcoming', ticketsBought: timing === 'past' } } }
 }
-export function createWizard(initialDate?: string, today = todayKey()): WizardState { return withAttendanceDefaults(null, { step: 'artist', draft: createConcertDraft(undefined, initialDate) }, today) }
+export function createWizard(initialDate?: string, today = todayKey(), place?: Place): WizardState { const draft = createConcertDraft(undefined, initialDate); return withAttendanceDefaults(null, { step: 'artist', draft: hasPlace(place) ? { ...draft, place, city: place.city ?? draft.city } : draft }, today) }
+export function withHomePlace(state: WizardState, place: Place | undefined): WizardState { return hasPlace(place) && !hasPlace(state.draft.place) && !state.draft.concert.venueId && !state.draft.eventId ? { ...state, draft: { ...state.draft, place, city: place.city ?? state.draft.city } } : state }
 export function adoptWizardEvent(state: WizardState, event: CatalogEvent, venues: Venue[]): WizardState { const draft = { ...adoptCatalogEvent(withoutImportedSetlist(state).draft, event, venues) }; delete (draft as WizardDraft).providerEvent; delete (draft as WizardDraft).providerVenue; delete (draft as WizardDraft).lineupReview; delete (draft as WizardDraft).eventChoicePending; delete (draft as WizardDraft).manualEvent; return { ...state, draft: { ...draft, setlistImport: { status: 'pending', eventId: event.id } } as WizardDraft } }
 export function withoutImportedSetlist(state: WizardState): WizardState { const draft = { ...state.draft }; delete draft.setlistImport; delete draft.importedSetlist; return { ...state, draft: untouchedImport(state.draft) ? { ...draft, concert: { ...draft.concert, setlist: [] } } : draft } }
 function untouchedImport(draft: WizardDraft) { return !!draft.importedSetlist && JSON.stringify(draft.importedSetlist) === JSON.stringify(draft.concert.setlist) }

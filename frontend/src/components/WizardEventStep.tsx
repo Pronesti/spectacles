@@ -25,6 +25,9 @@ import type { CreationMatch } from '../creationSearch'
 import { describeCreationMatch } from '../creationSearch'
 import { CatalogProvidersError } from '../catalogProvidersApi'
 import { createLatestRead } from '../catalogApi'
+import { LocationFields } from './LocationFields'
+import { placeFilters } from '../places'
+import type { Place } from '../places'
 function dateFieldValue(value: string) {
   try { return value ? parseDate(value) : null } catch { return null }
 }
@@ -54,6 +57,33 @@ export function WizardEventStep({ state, onChange: commit, onEditingChange, cata
   useEffect(() => { onEditingChange(reviewing); return () => onEditingChange(false) }, [reviewing, onEditingChange])
   useEffect(() => { if (changingEvent) commit(reopenWizardEvent(latestState.current)) }, [changingEvent, commit])
   useEffect(() => () => latest.cancel(), [latest, providers?.sessionKey, providers?.enabled])
+  const place = draft.place, tourName = draft.tours.length === 1 ? draft.tours[0].name : undefined, artistLabel = draft.artists.length === 1 ? draft.artists[0].name : ''
+  const firstDateKey = providers?.enabled && tourName && artistLabel && !sourceLocked && !changingEvent && !exactDate ? JSON.stringify([artist, artistLabel, tourName, placeFilters(place), providers.sessionKey]) : null
+  const [firstDateLookup, setFirstDateLookup] = useState<{ key: string; status: 'loading' | 'done'; performances: number; found: boolean } | null>(null)
+  const lookedUp = useRef(new Set<string>())
+  useEffect(() => {
+    const client = providers
+    if (!firstDateKey || !client || lookedUp.current.has(firstDateKey)) return
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      lookedUp.current.add(firstDateKey)
+      setFirstDateLookup({ key: firstDateKey, status: 'loading', performances: 0, found: false })
+      client.client.firstDate({ period: 'past', ...artist, artistName: artistLabel, tourName, ...placeFilters(latestState.current.draft.place) }, controller.signal).then(found => {
+        if (controller.signal.aborted) return
+        setFirstDateLookup({ key: firstDateKey, status: 'done', performances: found.performances, found: !!found.date })
+        const current = latestState.current
+        if (found.date && !(current.draft.precision === 'exact' && current.draft.dateText)) commit(withAttendanceDefaults(current, { ...current, draft: { ...current.draft, precision: 'exact', dateText: found.date, firstDate: found.date } }))
+      }, error => {
+        if (controller.signal.aborted) return
+        lookedUp.current.delete(firstDateKey)
+        setFirstDateLookup(null)
+        if (error instanceof CatalogProvidersError && error.status === 401) client.onUnauthorized()
+      })
+    }, 500)
+    return () => { clearTimeout(timer); controller.abort() }
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [firstDateKey])
+  const changePlace = (next: Place) => { const nextDraft = { ...draft, place: next }; if (draft.firstDate && draft.dateText === draft.firstDate) { nextDraft.dateText = ''; delete nextDraft.firstDate } onChange({ ...state, draft: nextDraft }) }
   const setDraft = (patch: Partial<typeof draft>) => onChange({ ...state, draft: { ...draft, ...patch } })
   const clearEventName = () => { setEditingEventName(false); onChange(reopenWizardEvent(state)) }
   const field = <K extends keyof Concert,>(key: K, value: Concert[K]) => setDraft({ concert: { ...draft.concert, [key]: value } })
@@ -91,7 +121,7 @@ export function WizardEventStep({ state, onChange: commit, onEditingChange, cata
   </div>
   return <div className="creation-step creation-event-step">
     <p className="creation-context">{draft.artists.map(a => a.name).join(' · ')}{draft.tours.length > 0 ? ` · ${draft.tours.map(t => t.name).join(' · ')}` : ''}</p>
-    {!sourceLocked && !manualSelected && <p className="creation-intro">Add the date and venue. Matching concerts appear below.</p>}
+    {!sourceLocked && !manualSelected && <p className="creation-intro">Narrow it down by place, date and venue. Matching concerts appear below.</p>}
     {sourceLocked && !changingEvent && <CreationSelection className="resolved-event" label="Event / performance" name={draft.concert.title || draft.artists[0]?.name || 'Selected Event'} leading={draft.precision === 'exact' && draft.dateText ? <DateBlock date={fromKey(draft.dateText)} timing={timing} /> : undefined} detail={<><span className="resolved-line">{formatDateText(draft.dateText)}</span><span className="resolved-line"><Icon name="pin" size={13} />{[selectedVenueName || 'Venue to confirm', currentVenue?.city].filter(Boolean).join(' · ')}</span>{draft.tours.length > 0 && <span className="resolved-line"><Icon name="music" size={13} />{draft.tours.map(tour => tour.name).join(' · ')}</span>}<span className="event-suggestion-tags"><span className="source-chip">{draft.providerEvent ? 'From setlist.fm' : 'From your catalog'}</span></span></>} onChange={clearEventName} />}
     {manualSelected && <div className="manual-event-selection">
       <CreationSelection label="Event / performance" name={draft.concert.title || draft.artists[0]?.name || 'New Event'} detail="Manual entry" actions={<>
@@ -101,21 +131,25 @@ export function WizardEventStep({ state, onChange: commit, onEditingChange, cata
       {editingEventName && <label>Event name<input ref={eventNameInput} maxLength={255} value={draft.concert.title} onChange={event => field('title', event.target.value)} /></label>}
     </div>}
     {recovery?.controller.snapshot.fields.historyPerformancePreview && <details open><summary>Finish previous performance review</summary><PerformancePicker previewOnly history providers={providers} filters={recovery.controller.snapshot.fields.historyPerformanceFilters ?? { period: 'past' }} onApply={preview => onChange(applyPerformance(latestState.current, preview, venues))} onApplyManual={manual => onChange(applyManualPerformance(latestState.current, manual))} onEditingChange={setLegacyEditing} /></details>}
+    {!sourceLocked && !changingEvent && <InteractionFieldset disabled={reviewing} className="wizard-shared-fields event-location"><LocationFields idPrefix="event" fieldClassName="form-select" value={place ?? { countryCode: null, region: null, city: null }} onChange={changePlace} providers={providers} known={venues} isDisabled={reviewing} /></InteractionFieldset>}
     {!sourceLocked && !changingEvent && <InteractionFieldset disabled={reviewing} className="manual-event-date wizard-shared-fields">
-      <DateField className="event-date-label" isRequired isDisabled={reviewing} minValue={parseDate('0001-01-01')} maxValue={parseDate('9999-12-31')} value={dateFieldValue(draft.precision === 'exact' ? draft.dateText : '')} onChange={value => setDraft({ precision: 'exact', dateText: value?.toString() ?? '' })}>
+      <DateField className="event-date-label" isRequired isDisabled={reviewing} minValue={parseDate('0001-01-01')} maxValue={parseDate('9999-12-31')} value={dateFieldValue(draft.precision === 'exact' ? draft.dateText : '')} onChange={value => { const dateText = value?.toString() ?? ''; const next = { ...draft, precision: 'exact' as const, dateText }; if (dateText !== draft.firstDate) delete next.firstDate; onChange({ ...state, draft: next }) }}>
         <Label>Date</Label>
         <DateInput className="event-date-input">{segment => <DateSegment segment={segment} />}</DateInput>
       </DateField>
+      {firstDateLookup?.key === firstDateKey && firstDateLookup?.status === 'loading' && <p className="hint first-date-status" role="status"><span className="spinner" aria-hidden="true" />Looking for the first {tourName} show{place?.city ? ` in ${place.city}` : ''}…</p>}
+      {firstDateLookup?.key === firstDateKey && firstDateLookup?.status === 'done' && !firstDateLookup.found && <p className="hint first-date-status" role="status">No {tourName} shows found{place?.city ? ` in ${place.city}` : place?.region ? ` in ${place.region}` : place?.countryCode ? ' in this country' : ''} on setlist.fm. Widen the place or enter the date.</p>}
+      {draft.firstDate && draft.dateText === draft.firstDate && <p className="hint first-date-status" role="status">First {tourName ?? 'tour'} show found{place?.city ? ` in ${place.city}` : ''}{firstDateLookup && firstDateLookup.performances > 1 ? ` (${firstDateLookup.performances} shows)` : ''}. Change the date for another night.</p>}
     </InteractionFieldset>}
     {!sourceLocked && !changingEvent && <>
     {selectedVenueName && !recoveredEditor && <CreationSelection label="Venue" name={selectedVenueName} detail={currentVenue ? currentVenue.city : draft.concert.venueId === 'new' ? draft.city : ''} onChange={() => setChangingVenue(true)} />}
     <InteractionFieldset disabled={reviewing} className="wizard-shared-fields">
-      {(!selectedVenueName || changingVenue) && <><CreationSearch kind="venues" label="Venue" query={venueSearch.value} onQuery={setVenueQuery} catalog={catalog} musicbrainz={musicbrainz} providers={providers} onPick={option => { if (option.type === 'local' && option.kind === 'venues') { onChange(applyLocalVenue(state, option.row, venues)); setChangingVenue(false) } if (option.type === 'venue') choosePlace(option.candidate) }} onCreate={() => setVenueEditor({ name: venueQuery, city: '', address: '', aliasesText: '', lat: '', lng: '', selection: null })} /><RecoveredSearch value={venueSearch.alternative} onUse={() => { setVenueQuery(placeQuery); setPlaceQuery('') }} /></>}
+      {(!selectedVenueName || changingVenue) && <><CreationSearch kind="venues" label="Venue" filters={{ ...(place?.city ? { city: place.city } : {}), ...(place?.countryCode ? { country_code: place.countryCode } : {}) }} query={venueSearch.value} onQuery={setVenueQuery} catalog={catalog} musicbrainz={musicbrainz} providers={providers} onPick={option => { if (option.type === 'local' && option.kind === 'venues') { onChange(applyLocalVenue(state, option.row, venues)); setChangingVenue(false) } if (option.type === 'venue') choosePlace(option.candidate) }} onCreate={() => setVenueEditor({ name: venueQuery, city: '', address: '', aliasesText: '', lat: '', lng: '', selection: null })} /><RecoveredSearch value={venueSearch.alternative} onUse={() => { setVenueQuery(placeQuery); setPlaceQuery('') }} /></>}
       {changingVenue && <Button type="button" className="text-button" onPress={() => setChangingVenue(false)}>Keep current Venue</Button>}
     </InteractionFieldset>
     {placeBusy && <p role="status">Loading Venue details…</p>}{placeError && <p role="alert">{placeError}</p>}
     {recoveredEditor && <VenueDraftFields onConfirm={confirmVenue} onCancel={() => { setVenueEditor(null); setChangingVenue(false) }} />}
-    {artistName && <EventSuggestions attendedEventIds={attendedEventIds} disabled={reviewing} pendingKey={pickLoading && (localPick || performancePick) ? pickedKey : undefined} catalog={catalog} providers={providers} criteria={{ date: exactDate, artist, artistName, ...(draft.tours.length === 1 ? { tourName: draft.tours[0].name } : {}), ...(currentVenue?.catalogId ? { venueCatalogId: currentVenue.catalogId } : {}), ...(selectedVenueName ? { venueName: selectedVenueName } : {}) }} onPick={selectEvent} />}
+    {artistName && <EventSuggestions attendedEventIds={attendedEventIds} disabled={reviewing} pendingKey={pickLoading && (localPick || performancePick) ? pickedKey : undefined} catalog={catalog} providers={providers} criteria={{ date: exactDate, artist, artistName, ...(draft.tours.length === 1 ? { tourName: draft.tours[0].name } : {}), ...(currentVenue?.catalogId ? { venueCatalogId: currentVenue.catalogId } : {}), ...(selectedVenueName ? { venueName: selectedVenueName } : {}), ...(place ? { place } : {}) }} onPick={selectEvent} />}
     </>}
     <EventCatalogPicker applyOnSelect hideSearch requestedId={localPick} onDismiss={() => setLocalPick(undefined)} quietLoading={!!localPick} onLoadingChange={setPickLoading} recoverDraft musicbrainz={musicbrainz} catalog={catalog} onEditingChange={setLocalEditing} onUse={event => { onChange(adoptWizardEvent(latestState.current, event, venues)); setLocalPick(undefined) }} />
     <PerformancePicker applyOnSelect previewOnly initialSummary={performancePick} onDismiss={() => setPerformancePick(undefined)} quietLoading={!!performancePick} onLoadingChange={setPickLoading} providers={providers} filters={performance} query="" onApply={preview => { onChange(applyPerformance(latestState.current, preview, venues)); setPerformancePick(undefined) }} onApplyManual={manual => { onChange(applyManualPerformance(latestState.current, manual)); setPerformancePick(undefined) }} onEditingChange={setPerformanceEditing} />

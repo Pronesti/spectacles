@@ -149,3 +149,11 @@ test('opening the Tour search lists the Artist tours from every source once per 
  assert.deepEqual(filterBrowsedMatches(listed,'re').items.map(i=>describeCreationMatch(i).label),['Revolución de amor'])
  calls.length=0;await searchCreation({...options,artist:undefined},'',signal());assert.deepEqual(calls.map(c=>c[0]),['local'])
 })
+test('event suggestions narrow by the chosen place and drop saved events elsewhere',async()=>{
+ const here={id:'here',title:'Here',date:{year:2024,month:2,day:20},venue:{name:'Luna Park',city:'Buenos Aires',region:null,country_code:'AR'}}
+ const away={...here,id:'away',venue:{name:'Bowl',city:'Los Angeles',region:'California',country_code:'US'}}
+ const {options,calls}=setup('events',page([here,away]))
+ const items=await suggestEvents(options,{date:'2024-02-20',artistName:'Artist',place:{countryCode:'AR',region:null,city:'Buenos Aires',cityId:'3435910',stateCode:'C'}},signal(),'2026-11-20')
+ assert.deepEqual(calls[1],['performances',{period:'past',date:'2024-02-20',artistName:'Artist',countryCode:'AR',stateCode:'C',cityId:'3435910'}])
+ assert.deepEqual(items.filter(x=>x.type==='local').map(x=>x.row.id),['here'])
+})

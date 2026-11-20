@@ -1,4 +1,6 @@
 import type { CatalogByKind, CatalogPage } from './catalog.ts'
+import { matchesPlace, placeFilters } from './places.ts'
+import type { Place } from './places.ts'
 import type { CatalogFilters } from './catalogApi.ts'
 import type { CatalogAccess } from './components/CatalogPicker.tsx'
 import type { MusicBrainzAccess } from './components/EntityAutocomplete.tsx'
@@ -76,17 +78,17 @@ export function filterBrowsedMatches(result: CreationResult, query: string): Cre
   const term = comparableName(query)
   return { ...result, items: result.items.filter(item => comparableName(describeCreationMatch(item).label).includes(term)), nextPage: undefined, nextCursor: undefined }
 }
-export type EventCriteria = { date: string; artist?: ArtistScope; artistName: string; tourName?: string; venueCatalogId?: string; venueName?: string }
+export type EventCriteria = { date: string; artist?: ArtistScope; artistName: string; tourName?: string; venueCatalogId?: string; venueName?: string; place?: Place }
 export async function suggestEvents(options: Pick<CreationSearch, 'catalog' | 'providers'>, criteria: EventCriteria, signal: AbortSignal, today = todayKey()): Promise<CreationMatch[]> {
   const timing = concertTiming(criteria.date, today), artistName = criteria.artistName.trim()
   if (!timing || !artistName || !options.catalog.enabled || signal.aborted) return []
   const [year, month, day] = criteria.date.split('-').map(Number)
   const artistFilter: CatalogFilters = criteria.artist?.artistUuid ? { artist_uuid: criteria.artist.artistUuid } : criteria.artist?.artistMbid ? { artist_mbid: criteria.artist.artistMbid } : { q: artistName }
   const narrowed = async (read: (narrow: boolean) => Promise<CreationMatch[]>, narrowable: boolean) => { const items = await read(narrowable); return items.length || !narrowable || signal.aborted ? items : read(false) }
-  const savedEvents = (narrow: boolean) => options.catalog.client.search('events', { ...artistFilter, year, month, day, ...(narrow && criteria.venueCatalogId ? { venue_uuid: criteria.venueCatalogId } : {}) }, 1, signal, 20).then(page => page.items.map(row => ({ type: 'local', kind: 'events', row }) as CreationMatch))
+  const savedEvents = (narrow: boolean) => options.catalog.client.search('events', { ...artistFilter, year, month, day, ...(narrow && criteria.venueCatalogId ? { venue_uuid: criteria.venueCatalogId } : {}) }, 1, signal, 20).then(page => page.items.filter(row => matchesPlace(criteria.place, row.venue)).map(row => ({ type: 'local', kind: 'events', row }) as CreationMatch))
   const reads: Promise<CreationMatch[]>[] = [narrowed(savedEvents, !!criteria.venueCatalogId)]
   const providers = options.providers
-  const performances = (narrow: boolean) => providers!.client.performances({ period: timing, date: criteria.date, ...criteria.artist, artistName, ...(narrow && criteria.tourName ? { tourName: criteria.tourName } : {}), ...(narrow && criteria.venueName ? { venueName: criteria.venueName } : {}) }, signal).then(page => page.items.map(candidate => ({ type: 'performance', candidate }) as CreationMatch))
+  const performances = (narrow: boolean) => providers!.client.performances({ period: timing, date: criteria.date, ...criteria.artist, artistName, ...placeFilters(criteria.place), ...(narrow && criteria.tourName ? { tourName: criteria.tourName } : {}), ...(narrow && criteria.venueName ? { venueName: criteria.venueName } : {}) }, signal).then(page => page.items.map(candidate => ({ type: 'performance', candidate }) as CreationMatch))
   if (providers?.enabled) reads.push(narrowed(performances, !!(criteria.tourName || criteria.venueName)))
   const settled = await Promise.allSettled(reads)
   if (signal.aborted) return []

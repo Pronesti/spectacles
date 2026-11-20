@@ -19,7 +19,7 @@ export type ManualPerformance = { artist: PerformancePreview['artist']; venue: V
 export type ProviderPage<T> = { items: T[]; nextCursor: string | null; partial: boolean }
 export type ArtistScope = { artistUuid?: string; artistMbid?: string }
 export type LocalVenuePreview = { localId: string; values: VenueValues; refs: ProviderRef[]; venueUrl?: string; venueSources?: VenueSource[] }
-export type PerformanceFilters = ArtistScope & { period: 'past' | 'upcoming'; artistName?: string; venueId?: string; venueName?: string; venueUrl?: string; tourId?: string; tourName?: string; date?: string; year?: number; countryCode?: string; q?: string; cursor?: string }
+export type PerformanceFilters = ArtistScope & { period: 'past' | 'upcoming'; artistName?: string; cityId?: string; cityName?: string; stateCode?: string; state?: string; venueId?: string; venueName?: string; venueUrl?: string; tourId?: string; tourName?: string; date?: string; year?: number; countryCode?: string; q?: string; cursor?: string }
 export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 // oxlint-disable-next-line no-control-regex -- Provider fields must not include control characters.
 export const boundedText = (v: unknown, max: number): v is string => typeof v === 'string' && !!v.trim() && [...v].length <= max && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v)

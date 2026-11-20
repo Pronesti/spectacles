@@ -20,3 +20,4 @@ Add a record as `NNNN-short-title.md` with the next free number. When a decision
 | [0012](0012-design-references.md) | Visual design references live in `frontend/design/` |
 | [0013](0013-local-seed-accounts.md) | Local seed accounts |
 | [0014](0014-setlistfm-setlist-import.md) | setlist.fm setlists import with a stable song identity |
+| [0015](0015-home-place-and-earliest-show-date.md) | The wizard narrows events by a home place and starts at the earliest matching show |

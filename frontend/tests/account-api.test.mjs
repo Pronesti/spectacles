@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { AccountApiError, createAccountClient } from '../src/accountApi.ts'
 
-const user = { id: '00000000-0000-4000-8000-000000000001', name: 'Jamie', email: 'jamie@example.com', locale: null }
+const user = { id: '00000000-0000-4000-8000-000000000001', name: 'Jamie', email: 'jamie@example.com', locale: null, countryCode: null, region: null, city: null }
 const document = { data: { type: 'users', id: user.id, attributes: user } }
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 const credentials = { name: 'Jamie', email: user.email, password: 'test-password-123', confirmation: 'test-password-123' }
@@ -22,12 +22,12 @@ test('five endpoints carry cookies; mutations initialize CSRF and map/allowlist 
   assert.deepEqual(await client.me(), user)
   await client.login(credentials)
   await client.register(credentials)
-  await client.update({ name: 'Updated', locale: null, password: 'must-not-send', city: 'ignored' })
+  await client.update({ name: 'Updated', locale: null, password: 'must-not-send', website: 'ignored', countryCode: 'AR', region: null, city: 'La Plata' })
   await client.logout()
   assert.equal(token, 4)
   assert.deepEqual(JSON.parse(calls.find(c => c.path.endsWith('/login')).body), { email: user.email, password: credentials.password })
   assert.deepEqual(JSON.parse(calls.find(c => c.path.endsWith('/register')).body), { name: credentials.name, email: user.email, password: credentials.password, password_confirmation: credentials.confirmation })
-  assert.deepEqual(JSON.parse(calls.find(c => c.path === '/api/v1/me' && c.method === 'PATCH').body), { name: 'Updated', locale: null })
+  assert.deepEqual(JSON.parse(calls.find(c => c.path === '/api/v1/me' && c.method === 'PATCH').body), { name: 'Updated', locale: null, country_code: 'AR', region: null, city: 'La Plata' })
   assert.equal(calls.some(c => new Headers(c.headers).has('Authorization')), false)
 })
 test('missing or malformed CSRF cookies prevent the mutation', async () => {

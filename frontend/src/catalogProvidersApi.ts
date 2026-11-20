@@ -1,5 +1,6 @@
 import { decodeLocalVenue, decodePerformancePreview, decodePerformanceSummary, decodeProviderPage, decodeSetlistImport, decodeTourSearch, tourSuggestionKey, decodeVenue, decodeManualPerformance, isRecord } from './catalogProviders.ts'
 import type { ArtistScope, PerformanceFilters, PerformanceSummary, ManualPerformance } from './catalogProviders.ts'
+import { decodeFirstDate, decodeProviderCity } from './places.ts'
 export class CatalogProvidersError extends Error {
   readonly status: number
   readonly retryAfter: number | null
@@ -41,6 +42,8 @@ export function createCatalogProvidersClient(baseUrl: string, fetcher: typeof fe
   const single = <T,>(body: unknown, decode: (v: unknown) => T): T => { if (!isRecord(body) || !Array.isArray(body.data) || body.data.length !== 1) throw new Error('Invalid provider response'); return decode(body.data[0]) }
   return {
     tours: async (scope: ArtistScope, q: string, signal?: AbortSignal, cursor?: string) => decodeProviderPage(await read('providers/setlistfm/tours', { ...scope, q, cursor }, signal), decodeTourSearch, tourSuggestionKey),
+    cities: async (filters: { name: string; countryCode?: string; stateCode?: string; state?: string }, signal?: AbortSignal) => decodeProviderPage(await read('providers/setlistfm/cities', { ...filters }, signal), decodeProviderCity, city => city.id).items,
+    firstDate: async (filters: Omit<PerformanceFilters, 'cursor' | 'q' | 'date' | 'year'>, signal?: AbortSignal) => { const page = decodeProviderPage(await read('providers/setlistfm/first-date', { ...filters }, signal), decodeFirstDate, () => 'first'); return page.items[0] ?? { date: null, performances: 0 } },
     performances: async (filters: PerformanceFilters, signal?: AbortSignal) => decodeProviderPage(await read('providers/setlistfm/performances', { ...filters }, signal), decodePerformanceSummary),
     preview: async (summary: PerformanceSummary, signal?: AbortSignal) => single(await read(`providers/setlistfm/performances/${encodeURIComponent(summary.ref.externalId)}`, { locator: summary.locator }, signal), decodePerformancePreview),
     eventSetlist: async (eventId: string, signal?: AbortSignal) => { const body = await read(`providers/setlistfm/events/${encodeURIComponent(eventId)}/setlist`, {}, signal); if (!isRecord(body)) throw new Error('Invalid setlist response'); return decodeSetlistImport(body.data) },

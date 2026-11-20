@@ -15,7 +15,7 @@ export function EventSuggestions({ criteria, catalog, providers, onPick, disable
     const timer = setTimeout(() => {
       const searched = access.current.criteria
       void suggestEvents(access.current, searched, controller.signal).then(items => { if (!controller.signal.aborted) setResult(previous => ({ identity, items, shown: items.length ? { items, criteria: searched } : previous?.shown ?? null })) })
-    }, 350)
+    }, 500)
     return () => { clearTimeout(timer); controller.abort() }
   }, [identity])
   const open = !!result?.items.length, stale = open && result?.identity !== identity, inactive = disabled || stale
