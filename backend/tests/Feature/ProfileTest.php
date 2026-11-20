@@ -27,10 +27,10 @@ class ProfileTest extends TestCase
         $this->actingAs($user, 'web')->patchJson('/api/v1/me', [
             'name' => 'Jamie Updated', 'email' => 'AFTER@example.com', 'locale' => 'en',
             'id' => $other->id, 'external_id' => $other->external_id, 'password' => 'not-a-new-password',
-            'city' => 'ignored', 'bio' => 'ignored', 'avatar_color' => 'ink',
+            'website' => 'ignored', 'bio' => 'ignored', 'avatar_color' => 'ink',
         ])->assertOk()->assertJsonPath('data.id', $user->external_id)
             ->assertJsonPath('data.attributes.email', 'after@example.com')
-            ->assertJsonMissingPath('data.attributes.password')->assertJsonMissingPath('data.attributes.city');
+            ->assertJsonMissingPath('data.attributes.password')->assertJsonMissingPath('data.attributes.website');
         $user->refresh();
         expect($user->name)->toBe('Jamie Updated')
             ->and($user->locale)->toBe('en')
@@ -69,11 +69,26 @@ class ProfileTest extends TestCase
         $response = $this->actingAs($user, 'web')->getJson('/api/v1/me?include=attendanceMemberships,ownedAttendances')
             ->assertOk()->assertJsonMissingPath('included')->assertJsonMissingPath('data.relationships')
             ->assertJsonMissingPath('data.attributes.id')->assertJsonMissingPath('data.attributes.remember_token');
-        expect(array_keys($this->arrayAt($response->json('data.attributes'))))->toBe(['name', 'email', 'locale']);
+        expect(array_keys($this->arrayAt($response->json('data.attributes'))))->toBe(['name', 'email', 'locale', 'country_code', 'region', 'city']);
     }
 
     public function test_guest_cannot_update_profile(): void
     {
         $this->patchJson('/api/v1/me', ['name' => 'Changed'])->assertUnauthorized();
+    }
+
+    public function test_home_location_is_saved_privately_normalized_and_clearable(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user, 'web')->patchJson('/api/v1/me', ['country_code' => ' ar ', 'region' => ' Buenos Aires ', 'city' => 'La Plata'])
+            ->assertOk()->assertJsonPath('data.attributes.country_code', 'AR')->assertJsonPath('data.attributes.region', 'Buenos Aires')->assertJsonPath('data.attributes.city', 'La Plata');
+        $this->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.attributes.city', 'La Plata');
+        $public = (new UserResource($this->present($user->fresh())))->toResponse(Request::create('/resource'))->getData(true);
+        expect($this->arrayAt($public, 'data.attributes'))->not->toHaveKey('city')->not->toHaveKey('country_code');
+        foreach ([['country_code' => 'ARG'], ['country_code' => 'A1'], ['region' => str_repeat('x', 256)], ['city' => ['La Plata']]] as $invalid) {
+            $this->patchJson('/api/v1/me', $invalid)->assertUnprocessable();
+        }
+        $this->patchJson('/api/v1/me', ['country_code' => null, 'region' => '', 'city' => null])->assertOk()->assertJsonPath('data.attributes.country_code', null)->assertJsonPath('data.attributes.region', null);
+        expect($this->present($user->fresh())->city)->toBeNull();
     }
 }

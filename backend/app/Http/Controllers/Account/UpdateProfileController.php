@@ -18,12 +18,23 @@ class UpdateProfileController extends Controller
         if (is_string($email = $request->input('email'))) {
             $request->merge(['email' => strtolower($email)]);
         }
+        if (is_string($country = $request->input('country_code'))) {
+            $request->merge(['country_code' => strtoupper(trim($country))]);
+        }
+        foreach (['region', 'city'] as $place) {
+            if (is_string($value = $request->input($place))) {
+                $request->merge([$place => trim($value) === '' ? null : trim($value)]);
+            }
+        }
         $user = $request->user() ?? throw new AuthenticationException;
         $data = Validator::make($request->all(), [
             'name' => ['sometimes', 'required', 'string', 'max:80'],
             'email' => ['sometimes', 'required', 'string', 'email', 'max:254', Rule::unique(User::class)->ignore($user)],
             'locale' => ['sometimes', 'nullable', 'string', 'max:35', Rule::in([config('app.locale'), config('app.fallback_locale')])],
-        ])->safe(['name', 'email', 'locale']);
+            'country_code' => ['sometimes', 'nullable', 'string', 'regex:/^[A-Z]{2}$/'],
+            'region' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'city' => ['sometimes', 'nullable', 'string', 'max:255'],
+        ])->safe(['name', 'email', 'locale', 'country_code', 'region', 'city']);
         $user->fill($data);
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;

@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 class CurrentUserResource extends PublicJsonApiResource
 {
     /** @var list<string> */
-    public $attributes = ['name', 'email', 'locale'];
+    public $attributes = ['name', 'email', 'locale', 'country_code', 'region', 'city'];
 
     public function toType(Request $request): string
     {
