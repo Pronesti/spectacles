@@ -1,4 +1,5 @@
 includes:
+    - phpstan-comments-baseline.neon
     - vendor/larastan/larastan/extension.neon
     - vendor/phpstan/phpstan-mockery/extension.neon
     - vendor/pestphp/pest-plugin-phpstan/extension.neon
@@ -13,3 +14,6 @@ parameters:
         - routes
         - tests
     tmpDir: storage/framework/cache/phpstan
+
+rules:
+    - Tests\PHPStan\NoCodeCommentsRule

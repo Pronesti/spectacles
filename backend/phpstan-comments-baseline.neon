@@ -1,0 +1,709 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/AttendanceWriter.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: app/Http/CachedData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/CatalogDraftResolver.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/CatalogListing.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/CatalogProviderData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 5
+			path: app/Http/CatalogProviderSelection.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/CollectionResponse.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Controllers/Controller.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: app/Http/Data/CatalogFilterData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/CatalogVenueData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/CollectionData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/CommonsImageData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ConcertCatalogDraftData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ConcertData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ConcertDraftData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/Data/CopiesWithChanges.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/LocalEventData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/LocalVenueData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ManualPerformanceData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ManualPerformanceInputData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ManualTourOptionData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/MusicBrainzLocalMatchData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/MusicBrainzProofData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: app/Http/Data/MusicBrainzQueryData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/MusicBrainzSearchData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/MusicBrainzSearchResultData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/MusicBrainzSearchRowData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/Data/MusicBrainzTourScopeData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 5
+			path: app/Http/Data/PendingCatalogData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/PendingEntryData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/Data/PendingIdentityData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/PerformancePreviewData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/PerformanceSummaryData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderArtistData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderCursorData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderCursorTokenData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderEntityInputData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderEntityValuesInputData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderLocatorData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderLocatorInputData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderPageData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/Data/ProviderPerformanceData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderPerformanceInputData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/Data/ProviderPerformanceSearchData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderProofData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: app/Http/Data/ProviderRefData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderRefInputData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderTourData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/ProviderTourSearchData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: app/Http/Data/ProviderVenueData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/SetlistEntryData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/SetlistEntryDraftData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/Data/SetlistFmSearchQueryData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/SetlistFmSearchResultData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/TourCursorScopeData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/Data/VenueDraftData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/VenueDraftSummaryData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/VenueImageData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/VenueImageInputData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/VenueSourceInputData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/Data/VenueValuesData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Data/WikidataImageFileData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/MusicBrainz/Data/MusicBrainzCoordinatesPayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/MusicBrainz/Data/MusicBrainzEntityPayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/MusicBrainz/Data/MusicBrainzSearchPayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/MusicBrainz/MusicBrainzConnector.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 4
+			path: app/Http/Integrations/ProviderConnector.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/SetlistFm/Data/SetlistFmCoordinatesPayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/SetlistFm/Data/SetlistFmSearchPayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/SetlistFm/Data/SetlistFmSetlistPayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/Wikimedia/Data/CommonsImageInfoResponsePayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/Wikimedia/Data/CommonsMetadataPayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/Wikimedia/Data/WikidataClaimPayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/Wikimedia/Data/WikidataClaimsPayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/Wikimedia/Data/WikidataDataValuePayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Integrations/Wikimedia/Data/WikidataEntitiesPayloadData.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: app/Http/MusicBrainzClient.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/MusicBrainzPlaces.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/MusicBrainzSearch.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: app/Http/ProviderReadGate.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/ProviderResponse.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/Requests/CatalogReadRequest.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Requests/SaveConcertRequest.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/ResolvedCatalogIds.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/Resources/VenueResource.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Http/SetlistFmApi.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/SetlistFmClient.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 5
+			path: app/Http/SetlistFmDiscovery.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/UntrustedPayload.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: app/Http/VenueDraftResolver.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 9
+			path: config/app.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 9
+			path: config/auth.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 5
+			path: config/cache.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 6
+			path: config/database.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: config/filesystems.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: config/logging.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 7
+			path: config/mail.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 4
+			path: config/queue.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 17
+			path: config/scramble.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: config/services.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 16
+			path: config/session.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: database/factories/UserFactory.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: database/migrations/0001_01_01_000000_create_users_table.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: database/migrations/0001_01_01_000001_create_cache_table.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: database/migrations/0001_01_01_000002_create_jobs_table.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: database/migrations/2026_10_23_213154_add_deleted_at_to_attendances_table.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 2
+			path: database/migrations/2026_10_25_192049_add_source_url_to_venue_provider_ids.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: database/seeders/DatabaseSeeder.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 3
+			path: database/seeders/TestUsersSeeder.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: tests/Feature/SqliteCacheConcurrencyTest.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: tests/Fixtures/catalog-provider-http.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: tests/Fixtures/catalog-provider-proofs.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: tests/Pest.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: tests/Support/ProviderHttp.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 1
+			path: tests/Support/ResponseSequence.php
+
+		-
+			message: '#^Code comments are banned\. Delete it; record a non\-obvious decision in docs/adr/ and a known hack in a GitHub issue\.$#'
+			identifier: spectacles.codeComment
+			count: 5
+			path: tests/TestCase.php
