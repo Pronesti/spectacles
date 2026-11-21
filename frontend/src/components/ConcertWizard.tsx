@@ -20,10 +20,14 @@ import { WizardEventStep } from './WizardEventStep'
 import { WizardSetlistStep } from './WizardSetlistStep'
 import { focusWasLost } from '../focusRescue'
 import '../wizard.css'
-function OwnedConcertWizard({ owner = '', homePlace, attendedEventIds, venues, initialDate, catalog, musicbrainz, providers, busy = false, disabled = false, onSignIn, onReloadCollection, onClose, onSave }: { owner?: string; homePlace?: Place; attendedEventIds?: ReadonlySet<string>; venues: Venue[]; initialDate?: string; catalog: CatalogAccess; musicbrainz: MusicBrainzAccess; providers?: CatalogProvidersAccess; busy?: boolean; disabled?: boolean; onSignIn?: () => void; onReloadCollection?: () => void; onClose: () => void; onSave: (concert: Concert, venue?: Venue, pendingCatalog?: PendingCatalog) => Promise<void> }) {
+function OwnedConcertWizard({ owner = '', homePlace, attendedEventIds, venues, initialDate, initialStep, onStepChange, catalog, musicbrainz, providers, busy = false, disabled = false, onSignIn, onReloadCollection, onClose, onSave }: { owner?: string; homePlace?: Place; attendedEventIds?: ReadonlySet<string>; venues: Venue[]; initialDate?: string; initialStep?: WizardStep; onStepChange?: (step: WizardStep) => void; catalog: CatalogAccess; musicbrainz: MusicBrainzAccess; providers?: CatalogProvidersAccess; busy?: boolean; disabled?: boolean; onSignIn?: () => void; onReloadCollection?: () => void; onClose: () => void; onSave: (concert: Concert, venue?: Venue, pendingCatalog?: PendingCatalog) => Promise<void> }) {
   const [recovery] = useState(() => openRecovery(owner, initialDate))
   const [, refreshRecovery] = useState(0)
-  const [state, updateState] = useState(() => withHomePlace(recovery.snapshot.state, homePlace))
+  const [state, updateState] = useState(() => {
+    const restored = withHomePlace(recovery.snapshot.state, homePlace)
+    return initialStep && wizardSteps.indexOf(initialStep) < wizardSteps.indexOf(restored.step) ? moveWizard(restored, initialStep) : restored
+  })
+  useEffect(() => { onStepChange?.(state.step) }, [onStepChange, state.step])
   const setState = (value: typeof state) => { recovery.changeState(value); updateState(value); refreshRecovery(n => n + 1) }
   const [error, setError] = useState(''), [editing, setEditing] = useState(false)
   const continueAction = useRef<(() => WizardState | null) | null>(null)
