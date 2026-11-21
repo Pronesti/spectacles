@@ -2,13 +2,15 @@ import { SelectField } from './SelectField'
 import { Button } from 'react-aria-components'
 import { useState } from 'react'
 import { formatDate, moveEntry, sortConcerts } from '../domain'
-import type { Concert, SetlistEntry, Venue } from '../domain'
+import type { CollectionArtist, Concert, SetlistEntry, Venue } from '../domain'
+import { concertImage } from '../artistImages'
 import stagePhoto from '../assets/concert-stage.png'
 import { Icon } from './Icon'
+import { ConcertPhoto } from './RemoteImage'
 import { SetlistEditor } from './SetlistEditor'
 import type { CatalogAccess } from './CatalogPicker'
 
-export function SetlistsView({ concerts, venues, selectedId, onSelect, onUpdate, catalog }: { concerts: Concert[]; venues: Venue[]; selectedId: string; catalog: CatalogAccess; onSelect: (id: string) => void; onUpdate: (concert: Concert, message: string, undoable?: boolean) => Promise<boolean> }) {
+export function SetlistsView({ concerts, venues, artists, selectedId, onSelect, onUpdate, catalog }: { concerts: Concert[]; venues: Venue[]; artists?: CollectionArtist[]; selectedId: string; catalog: CatalogAccess; onSelect: (id: string) => void; onUpdate: (concert: Concert, message: string, undoable?: boolean) => Promise<boolean> }) {
   const sorted = sortConcerts(concerts, true)
   const concert = concerts.find(c => c.id === selectedId) ?? sorted[0]
   const [editing, setEditing] = useState<SetlistEntry | null>(null)
@@ -23,7 +25,7 @@ export function SetlistsView({ concerts, venues, selectedId, onSelect, onUpdate,
     return saved
   }} />
   return <section className="setlists-view"><div className="setlist-toolbar"><SelectField label="Concert setlist" hiddenLabel className="setlist-select" value={concert.id} onChange={id => { onSelect(id); setEditing(null) }} options={sorted.map(c => ({ id: c.id, label: `${c.title} — ${formatDate(c.date)}` }))} /><span className="saved-label"><Icon name="check" size={15} />Saved to your account</span></div>
-    <div className="setlist-banner"><div className="setlist-photo"><img src={stagePhoto} alt="Stage lights and the silhouettes of a live band" /></div><div className="setlist-title"><div className="eyebrow">{formatDate(concert.date)}</div><h2>{concert.title}</h2><p>{venue?.name ?? 'Venue to confirm'}{venue?.city ? ` · ${venue.city}` : ''}</p></div><div className="setlist-count"><strong>{songs}</strong><span>songs</span></div></div>
+    <div className="setlist-banner"><div className="setlist-photo"><ConcertPhoto imageUrl={concertImage(concert, artists)} fallbackSrc={stagePhoto} alt={concert.artists[0] ?? concert.title} fallbackAlt="Stage lights and the silhouettes of a live band" /></div><div className="setlist-title"><div className="eyebrow">{formatDate(concert.date)}</div><h2>{concert.title}</h2><p>{venue?.name ?? 'Venue to confirm'}{venue?.city ? ` · ${venue.city}` : ''}</p></div><div className="setlist-count"><strong>{songs}</strong><span>songs</span></div></div>
     <div className="setlist-list-heading"><p>Every song. In its place.</p><div><Button type="button" className="text-button" onPress={() => add('note')}><Icon name="note" size={16} />Add note</Button><Button type="button" className="button primary small" onPress={() => add('song')}><Icon name="plus" size={17} />Add song</Button></div></div>
     {concert.setlist.length > 0 && <ol className="setlist-rows">{concert.setlist.map((entry, index) => {
       const number = entry.type === 'song' ? ++songNumber : null

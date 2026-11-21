@@ -11,7 +11,8 @@ export type Concert = {
   eventType?: string; catalog?: { eventId?: string; artistIds: (string | null)[]; tours: CatalogChoice[] };
   time: string; timezone: string | null; interested: boolean; ticketsBought: boolean; notes: string; setlist: SetlistEntry[];
 }
-export type Workspace = { version: 1; concerts: Concert[]; venues: Venue[] }
+export type CollectionArtist = { id: string; imageUrl: string | null }
+export type Workspace = { version: 1; concerts: Concert[]; venues: Venue[]; artists?: CollectionArtist[] }
 export type DateRelation = 'past' | 'upcoming' | 'today' | 'unconfirmed'
 
 export function todayKey(now = new Date(), timezone = TIMEZONE): string {
@@ -115,6 +116,7 @@ export function decodeWorkspace(raw: string): Workspace | null {
   try {
     const data: unknown = JSON.parse(raw)
     if (!record(data) || data.version !== 1 || !Array.isArray(data.concerts) || !Array.isArray(data.venues)) return null
+    if (data.artists !== undefined && (!Array.isArray(data.artists) || !data.artists.every(artist => record(artist) && publicUuid(artist.id) && (artist.imageUrl === null || typeof artist.imageUrl === 'string' && artist.imageUrl.length <= 2048 && artist.imageUrl.startsWith('https://'))))) return null
     const venueIds = new Set<string>(), concertIds = new Set<string>()
     for (const venue of data.venues) {
       if (!record(venue) || !text(venue.id) || !venue.id || venueIds.has(venue.id) || !text(venue.name) || !venue.name.trim() || !text(venue.city) || !text(venue.neighborhood) || !nullableNumber(venue.lat) || !nullableNumber(venue.lng)) return null

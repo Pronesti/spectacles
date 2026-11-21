@@ -3752,3 +3752,52 @@ fieldset:has(.venue-total) { position: relative; }
 .venue-item[data-focus-visible] { outline: 2px solid #8ba84e; outline-offset: -2px; }
 .heat-cell[role=option] { cursor: pointer; }
 .heat-cell[data-focus-visible] { outline: 2px solid #6b842a; outline-offset: 2px; }
+
+.stage-photo img, .detail-photo img, .setlist-photo img {
+  display: block
+}
+
+.stage-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center
+}
+
+.artist-photo {
+  object-position: center 25%
+}
+
+.setlist-photo img.artist-photo {
+  filter: none
+}
+
+.concert-thumb img, .venue-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover
+}
+
+.concert-thumb:has(img), .venue-art:has(img) {
+  background: var(--line);
+  filter: none
+}
+
+.detail-lineup .lineup-artist {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 14px
+}
+
+.detail-lineup .lineup-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--line)
+}
+
+.detail-lineup > .eyebrow + .lineup-artist {
+  margin-top: 2px
+}

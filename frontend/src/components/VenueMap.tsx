@@ -5,6 +5,7 @@ import type { Workspace, Venue } from '../domain'
 import { hasVenueCoordinates, visitedVenues } from '../venueVisits'
 import { GoogleVenueMap } from './GoogleVenueMap'
 import { Icon } from './Icon'
+import { RemoteImage } from './RemoteImage'
 
 export function VenueMap({ workspace, today, onViewConcerts }: { workspace: Workspace; today: string; onViewConcerts: (venue: Venue) => void }) {
   const interactionDisabled = useContext(InteractionDisabledContext)
@@ -35,7 +36,7 @@ export function VenueMap({ workspace, today, onViewConcerts }: { workspace: Work
       <aside className="venue-directory" aria-label="Visited venues">
         {visits.length ? <ListBox className="venue-options" aria-label="Visited venues" selectionMode="single" disallowEmptySelection selectedKeys={selected ? [selected.venue.id] : []} onSelectionChange={keys => { const id = [...keys][0]; if (typeof id === 'string') setSelectedId(id) }}>
           {visits.map(({ venue, count }, index) => <ListBoxItem isDisabled={interactionDisabled} id={venue.id} textValue={venue.name} className={`venue-item ${selected?.venue.id === venue.id ? 'selected' : ''}`} key={venue.id}>
-            <span className={`venue-art venue-art-${index % 4}`}><Icon name="pin" size={25} /></span>
+            <span className={`venue-art venue-art-${index % 4}`}><RemoteImage url={venue.image?.thumbnailUrl} fallback={<Icon name="pin" size={25} />} /></span>
             <span><strong>{venue.name}</strong><small>{count} {count === 1 ? 'visit' : 'visits'}{venue.city && ` · ${venue.city}`}</small>{!hasVenueCoordinates({ venue, count }) && <small>Location unavailable</small>}</span>
             <Icon name="right" size={18} />
           </ListBoxItem>)}

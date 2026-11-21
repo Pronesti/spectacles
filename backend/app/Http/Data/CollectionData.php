@@ -12,6 +12,7 @@ class CollectionData extends Data
     /**
      * @param  list<ConcertData>  $concerts
      * @param  list<CollectionVenueData>  $venues
+     * @param  list<CollectionArtistData>  $artists
      */
     public function __construct(
         public int $version,
@@ -19,6 +20,8 @@ class CollectionData extends Data
         public array $concerts,
         #[DataCollectionOf(CollectionVenueData::class)]
         public array $venues,
+        #[DataCollectionOf(CollectionArtistData::class)]
+        public array $artists,
     ) {}
 
     /**
@@ -28,14 +31,18 @@ class CollectionData extends Data
     {
         $concerts = [];
         $venues = [];
+        $artists = [];
         foreach ($attendances as $attendance) {
             $venue = $attendance->event->venue;
             if ($venue !== null) {
                 $venues[$venue->external_id] = CollectionVenueData::fromVenue($venue);
             }
+            foreach ($attendance->event->artistLinks as $link) {
+                $artists[$link->artist->external_id] = CollectionArtistData::fromArtist($link->artist);
+            }
             $concerts[] = ConcertData::fromAttendance($attendance, $viewer);
         }
 
-        return new self(1, $concerts, array_values($venues));
+        return new self(1, $concerts, array_values($venues), array_values($artists));
     }
 }

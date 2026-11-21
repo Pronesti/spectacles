@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Artist;
 use App\Models\Attendance;
 use App\Models\AttendanceMember;
 use App\Models\Event;
@@ -44,6 +45,20 @@ class CollectionEndpointsTest extends TestCase
         $this->actingAs(User::factory()->create())->getJson('/api/v1/collection')->assertOk()->assertJsonPath('data.concerts', [])->assertJsonPath('data.venues', []);
     }
 
+    public function test_collection_lists_each_lineup_artist_once_with_its_image(): void
+    {
+        $owner = User::factory()->create();
+        $saved = $this->arrayAt($this->actingAs($owner)->postJson('/api/v1/attendances', $this->draft())->assertOk()->json('data.concerts.0'));
+        $withImage = Artist::query()->where('external_id', $this->stringAt($saved, 'catalog.artistIds.0'))->firstOrFail();
+        $withImage->update(['image_url' => 'https://r2.theaudiodb.com/images/a.jpg']);
+
+        $artists = $this->arrayAt($this->getJson('/api/v1/collection')->assertOk()->json('data.artists'));
+
+        expect($artists)->toHaveCount(2)
+            ->and($artists)->toContain(['id' => $withImage->external_id, 'imageUrl' => 'https://r2.theaudiodb.com/images/a.jpg'])
+            ->and($artists)->toContain(['id' => $this->stringAt($saved, 'catalog.artistIds.1'), 'imageUrl' => null]);
+    }
+
     public function test_manual_concert_and_setlist_round_trip_and_other_accounts_cannot_see_or_change_it(): void
     {
         $owner = User::factory()->create();
@@ -70,7 +85,7 @@ class CollectionEndpointsTest extends TestCase
         $draft['concert']['venueId'] = $venue->external_id;
         $saved = $this->postJson('/api/v1/attendances?except=concerts', $draft)->assertStatus(200)->assertHeader('Cache-Control', 'no-store, private');
         expect(array_keys($this->arrayAt($saved->json())))->toBe(['data'])
-            ->and(array_keys($this->arrayAt($saved->json('data'))))->toBe(['version', 'concerts', 'venues'])
+            ->and(array_keys($this->arrayAt($saved->json('data'))))->toBe(['version', 'concerts', 'venues', 'artists'])
             ->and(array_keys($this->arrayAt($saved->json('data.concerts.0'))))->toBe(['id', 'title', 'eventType', 'artists', 'venueId', 'date', 'time', 'timezone', 'interested', 'ticketsBought', 'notes', 'catalog', 'setlist'])
             ->and(array_keys($this->arrayAt($saved->json('data.concerts.0.catalog'))))->toBe(['eventId', 'artistIds', 'tours'])
             ->and(array_keys($this->arrayAt($saved->json('data.venues.0'))))->toBe(['id', 'catalogId', 'address', 'aliases', 'image', 'region', 'countryCode', 'name', 'city', 'neighborhood', 'lat', 'lng', 'timezone']);

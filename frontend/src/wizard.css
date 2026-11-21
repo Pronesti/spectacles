@@ -185,3 +185,12 @@
 @media (hover: none) { .setlist-sheet-actions { opacity: 1; } }
 .attended-chip { background: var(--ink); box-shadow: none; color: var(--paper, #fff); }
 .event-suggestions .event-suggestion[data-attended] { cursor: default; opacity: .62; }
+
+.creation-results [role=option] .creation-avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--line)
+}

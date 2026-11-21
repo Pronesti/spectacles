@@ -5,6 +5,7 @@ import { InlineComboboxInput, InlineComboboxResults } from './InlineCombobox'
 import type { ReactNode } from 'react'
 import { describeCreationMatch } from '../creationSearch'
 import type { CreationMatch } from '../creationSearch'
+import { RemoteImage } from './RemoteImage'
 
 type Props = {
   label: string
@@ -19,12 +20,13 @@ type Props = {
   onComposing: (composing: boolean) => void
 }
 
-type ResultItem = { key: string; label: string; detail: string; source: string }
+type ResultItem = { key: string; label: string; detail: string; source: string; image?: string | null }
 
 export function CreationResults({ items, loading, statusId }: { items: ResultItem[]; loading: boolean; statusId?: string }) {
   return <ListBox items={items} aria-busy={loading} className="creation-aria-options">
     {item => <ListBoxItem id={item.key} textValue={item.label} className={item.key === 'status' ? 'creation-status creation-placeholder' : item.key === 'create' ? 'creation-manual' : ''}>
     {item.key === 'status' ? <span id={statusId} role="status" aria-live="polite">{item.label}</span> : item.key === 'create' ? item.label : <>
+      <RemoteImage url={item.image} className="creation-avatar" />
       <span><Text slot="label" elementType="strong">{item.label}</Text>{item.detail && <Text slot="description" elementType="small">{item.detail}</Text>}</span>
       <small className="creation-source">{item.source}</small>
     </>}

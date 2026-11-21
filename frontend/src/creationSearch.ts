@@ -22,7 +22,7 @@ export type CreationSearch = { kind: CreationKind; catalog: CatalogAccess; music
 export function describeCreationMatch(match: CreationMatch) {
   if (match.type === 'local') {
     const row = match.row
-    return { key: `local:${match.kind}:${row.id}`, label: 'title' in row ? row.title : row.name, source: 'Your catalog', detail: 'date' in row ? [formatDate(row.date), row.venue?.name].filter(Boolean).join(' · ') : 'city' in row ? row.city ?? '' : 'disambiguation' in row ? row.disambiguation ?? '' : '' }
+    return { key: `local:${match.kind}:${row.id}`, label: 'title' in row ? row.title : row.name, image: 'imageUrl' in row ? row.imageUrl : null, source: 'Your catalog', detail: 'date' in row ? [formatDate(row.date), row.venue?.name].filter(Boolean).join(' · ') : 'city' in row ? row.city ?? '' : 'disambiguation' in row ? row.disambiguation ?? '' : '' }
   }
   if (match.type === 'musicbrainz') { const c = match.candidate; return { key: `musicbrainz:${c.kind}:${c.id}`, label: c.label, source: c.local ? 'Your catalog' : 'MusicBrainz', detail: [c.disambiguation, c.area, c.country].filter(Boolean).join(' · ') } }
   if (match.type === 'tour' && !match.candidate.ref) return { key: tourSuggestionKey(match.candidate), label: match.candidate.values.name, source: 'setlist.fm', detail: 'Tour name · confirm manually' }

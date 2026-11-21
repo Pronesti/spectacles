@@ -1,14 +1,16 @@
 import { Button } from 'react-aria-components'
 import { useState } from 'react'
 import { dateKey, groupByDay, relation, sortConcerts } from '../domain'
-import type { Concert, Venue } from '../domain'
+import type { CollectionArtist, Concert, Venue } from '../domain'
+import { concertImage } from '../artistImages'
 import stagePhoto from '../assets/concert-stage.png'
 import { Icon } from './Icon'
 import { ConcertList } from './ConcertList'
+import { ConcertPhoto } from './RemoteImage'
 
 const spokenDate = (key: string) => new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`))
 
-export function CalendarView({ concerts, venues, today, onOpen, onAdd }: { concerts: Concert[]; venues: Venue[]; today: string; onOpen: (concert: Concert) => void; onAdd: (date?: string) => void }) {
+export function CalendarView({ concerts, venues, artists, today, onOpen, onAdd }: { concerts: Concert[]; venues: Venue[]; artists?: CollectionArtist[]; today: string; onOpen: (concert: Concert) => void; onAdd: (date?: string) => void }) {
   const [month, setMonth] = useState(today.slice(0, 7))
   const [year, monthNumber] = month.split('-').map(Number)
   const start = new Date(Date.UTC(year, monthNumber - 1, 1))
@@ -33,5 +35,5 @@ export function CalendarView({ concerts, venues, today, onOpen, onAdd }: { conce
         </div>
       })}
     </div></div>
-  </section><aside className="calendar-agenda" aria-label="Month at a glance"><img src={stagePhoto} alt="A crowd beneath bright stage lights" /><div className="section-heading"><div><h3>{start.toLocaleDateString('en', { month: 'long', timeZone: 'UTC' })}, at a glance</h3><p>{monthly.length} concerts in your collection</p></div></div><ConcertList compact emptyHeading="h4" concerts={monthly} venues={venues} today={today} onOpen={onOpen} /></aside></div>
+  </section><aside className="calendar-agenda" aria-label="Month at a glance"><ConcertPhoto imageUrl={monthly.map(concert => concertImage(concert, artists)).find(url => url !== null) ?? null} fallbackSrc={stagePhoto} alt="An artist playing this month" fallbackAlt="A crowd beneath bright stage lights" /><div className="section-heading"><div><h3>{start.toLocaleDateString('en', { month: 'long', timeZone: 'UTC' })}, at a glance</h3><p>{monthly.length} concerts in your collection</p></div></div><ConcertList compact emptyHeading="h4" concerts={monthly} venues={venues} artists={artists} today={today} onOpen={onOpen} /></aside></div>
 }
