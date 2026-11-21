@@ -22,7 +22,7 @@
 .catalog-picker-options { margin: 0; padding: 0; }
 .catalog-picker-option { width: 100%; min-height: 48px; text-align: left; padding: 10px 8px; display: grid; gap: 5px; cursor: pointer; }
 .catalog-picker-option:has(.catalog-picker-image:not([hidden])) { grid-template-columns: 40px 1fr; column-gap: 12px; align-items: center; }
-.catalog-picker-image { grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--line); }
+.catalog-picker-image { grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: center 20%; background: var(--line); }
 .catalog-picker-option + .catalog-picker-option { border-top: 1px solid var(--line); }
 .catalog-picker-option:hover, .catalog-picker-option[data-focused] { background: #e9f5cb; }
 .catalog-picker-option[data-focus-visible], .catalog-chip[data-focus-visible] { outline: 2px solid #8ba84e; outline-offset: 2px; }

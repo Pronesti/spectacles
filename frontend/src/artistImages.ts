@@ -7,3 +7,4 @@ export function lineupImages(concert: Concert, artists: CollectionArtist[] | und
   })
 }
 export const concertImage = (concert: Concert, artists: CollectionArtist[] | undefined): string | null => lineupImages(concert, artists).find(url => url !== null) ?? null
+export const croppedShare = (imageRatio: number, slotRatio: number): number => 1 - Math.min(imageRatio / slotRatio, slotRatio / imageRatio)
