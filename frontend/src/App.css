@@ -3765,26 +3765,40 @@ fieldset:has(.venue-total) { position: relative; }
   margin-top: 2px
 }
 
-.calendar-page .calendar-day {
-  container-type: size
+.calendar-page .calendar-day.has-show {
+  position: relative;
+  padding: 0;
+  overflow: hidden
 }
 
-.calendar-page .calendar-event {
+.calendar-page .calendar-day.has-show .calendar-date {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 2
+}
+
+.calendar-page .calendar-day.has-show .calendar-date > span:first-child {
+  background: #171b15b3;
+  color: #fff
+}
+
+.calendar-page .calendar-day.has-show .calendar-event {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 3px;
+  justify-content: flex-end;
   padding: 0;
-  background: transparent
+  background: transparent;
+  border-radius: 0
 }
 
 .calendar-page .calendar-event-art {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
-  width: min(100%, calc(100cqh - 48px));
-  min-width: 28px;
-  border-radius: 6px;
   overflow: hidden;
   background: linear-gradient(20deg,#171b15aa,#1e2810aa),url('./assets/concert-stage.png') center/cover;
   color: #e4efa6
@@ -3797,13 +3811,15 @@ fieldset:has(.venue-total) { position: relative; }
   object-position: center 20%
 }
 
-.calendar-page .calendar-event strong {
-  align-self: stretch;
+.calendar-page .calendar-day.has-show .calendar-event strong {
+  position: relative;
+  z-index: 1;
+  margin: 0 5px 5px;
   padding: 3px 5px;
   border-radius: 4px;
   background: var(--lavender)
 }
 
-.calendar-page .calendar-event.upcoming strong, .calendar-page .calendar-event.today strong {
+.calendar-page .calendar-day.has-show .calendar-event.upcoming strong, .calendar-page .calendar-day.has-show .calendar-event.today strong {
   background: var(--lime)
 }

@@ -26,9 +26,10 @@ export function CalendarView({ concerts, venues, artists, today, onOpen, onAdd }
         const day = index - offset + 1
         if (day < 1 || day > length) return <div className="calendar-day outside" key={index} />
         const key = `${month}-${String(day).padStart(2, '0')}`; const shows = groups.get(key) ?? []
-        return <div className={`calendar-day ${key === today ? 'is-today' : ''}`} key={index}>
+        const single = shows.length === 1
+        return <div className={`calendar-day ${key === today ? 'is-today' : ''} ${single ? 'has-show' : ''}`} key={index}>
           <Button type="button" className="calendar-date" onPress={() => onAdd(key)} aria-label={`Add concert on ${spokenDate(key)}`}><span>{day}</span><Icon name="plus" size={13} /></Button>
-          {shows.map(concert => <Button type="button" key={concert.id} className={`calendar-event ${relation(concert.date, today)}`} onPress={() => onOpen(concert)}><span className="calendar-event-art" aria-hidden="true"><RemoteImage url={concertImage(concert, artists)} fallback={<Icon name="music" size={20} />} /></span><strong>{concert.title}</strong><small>{venues.find(v => v.id === concert.venueId)?.name ?? 'Venue to confirm'}</small></Button>)}
+          {shows.map(concert => <Button type="button" key={concert.id} className={`calendar-event ${relation(concert.date, today)}`} onPress={() => onOpen(concert)}>{single && <span className="calendar-event-art" aria-hidden="true"><RemoteImage url={concertImage(concert, artists)} fallback={<Icon name="music" size={28} />} /></span>}<strong>{concert.title}</strong><small>{venues.find(v => v.id === concert.venueId)?.name ?? 'Venue to confirm'}</small></Button>)}
         </div>
       })}
     </div></div>
