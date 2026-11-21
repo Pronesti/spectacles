@@ -1,12 +1,10 @@
 import { Button } from 'react-aria-components'
 import { useState } from 'react'
-import { dateKey, groupByDay, relation, sortConcerts } from '../domain'
+import { groupByDay, relation } from '../domain'
 import type { CollectionArtist, Concert, Venue } from '../domain'
 import { concertImage } from '../artistImages'
-import stagePhoto from '../assets/concert-stage.png'
 import { Icon } from './Icon'
-import { ConcertList } from './ConcertList'
-import { ConcertPhoto, RemoteImage } from './RemoteImage'
+import { RemoteImage } from './RemoteImage'
 
 const spokenDate = (key: string) => new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`))
 
@@ -18,7 +16,6 @@ export function CalendarView({ concerts, venues, artists, today, onOpen, onAdd }
   const length = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()
   const weeks = Math.ceil((length + offset) / 7)
   const groups = groupByDay(concerts)
-  const monthly = sortConcerts(concerts.filter(c => dateKey(c.date)?.startsWith(month)))
   const changeMonth = (delta: number) => { const d = new Date(Date.UTC(year, monthNumber - 1 + delta, 1)); setMonth(d.toISOString().slice(0, 7)) }
   const title = start.toLocaleDateString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' })
   return <div className="calendar-layout"><section className="calendar-main" aria-label="Concert calendar">
@@ -35,5 +32,5 @@ export function CalendarView({ concerts, venues, artists, today, onOpen, onAdd }
         </div>
       })}
     </div></div>
-  </section><aside className="calendar-agenda" aria-label="Month at a glance"><ConcertPhoto imageUrl={monthly.map(concert => concertImage(concert, artists)).find(url => url !== null) ?? null} fallbackSrc={stagePhoto} alt="An artist playing this month" fallbackAlt="A crowd beneath bright stage lights" /><div className="section-heading"><div><h3>{start.toLocaleDateString('en', { month: 'long', timeZone: 'UTC' })}, at a glance</h3><p>{monthly.length} concerts in your collection</p></div></div><ConcertList compact emptyHeading="h4" concerts={monthly} venues={venues} artists={artists} today={today} onOpen={onOpen} /></aside></div>
+  </section></div>
 }
