@@ -6,7 +6,7 @@ import { concertImage } from '../artistImages'
 import stagePhoto from '../assets/concert-stage.png'
 import { Icon } from './Icon'
 import { ConcertList } from './ConcertList'
-import { ConcertPhoto } from './RemoteImage'
+import { ConcertPhoto, RemoteImage } from './RemoteImage'
 
 const spokenDate = (key: string) => new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`))
 
@@ -31,7 +31,7 @@ export function CalendarView({ concerts, venues, artists, today, onOpen, onAdd }
         const key = `${month}-${String(day).padStart(2, '0')}`; const shows = groups.get(key) ?? []
         return <div className={`calendar-day ${key === today ? 'is-today' : ''}`} key={index}>
           <Button type="button" className="calendar-date" onPress={() => onAdd(key)} aria-label={`Add concert on ${spokenDate(key)}`}><span>{day}</span><Icon name="plus" size={13} /></Button>
-          {shows.map(concert => <Button type="button" key={concert.id} className={`calendar-event ${relation(concert.date, today)}`} onPress={() => onOpen(concert)}><strong>{concert.title}</strong><small>{venues.find(v => v.id === concert.venueId)?.name ?? 'Venue to confirm'}</small></Button>)}
+          {shows.map(concert => <Button type="button" key={concert.id} className={`calendar-event ${relation(concert.date, today)}`} onPress={() => onOpen(concert)}><span className="calendar-event-art" aria-hidden="true"><RemoteImage url={concertImage(concert, artists)} fallback={<Icon name="music" size={20} />} /></span><strong>{concert.title}</strong><small>{venues.find(v => v.id === concert.venueId)?.name ?? 'Venue to confirm'}</small></Button>)}
         </div>
       })}
     </div></div>

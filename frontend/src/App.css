@@ -3851,3 +3851,46 @@ fieldset:has(.venue-total) { position: relative; }
 .detail-lineup > .eyebrow + .lineup-artist {
   margin-top: 2px
 }
+
+.calendar-page .calendar-day {
+  container-type: size
+}
+
+.calendar-page .calendar-event {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  background: transparent
+}
+
+.calendar-page .calendar-event-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: min(100%, calc(100cqh - 58px));
+  min-width: 28px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(20deg,#171b15aa,#1e2810aa),url('./assets/concert-stage.png') center/cover;
+  color: #e4efa6
+}
+
+.calendar-page .calendar-event-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%
+}
+
+.calendar-page .calendar-event strong {
+  align-self: stretch;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: var(--lavender)
+}
+
+.calendar-page .calendar-event.upcoming strong, .calendar-page .calendar-event.today strong {
+  background: var(--lime)
+}
