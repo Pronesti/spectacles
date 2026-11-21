@@ -3792,10 +3792,18 @@ fieldset:has(.venue-total) { position: relative; }
 }
 
 .artist-photo[data-fit=contain][data-axis=sides] .photo-main {
+  inset: 0 auto 0 50%;
+  width: auto;
+  max-width: 100%;
+  transform: translateX(-50%);
   mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent)
 }
 
 .artist-photo[data-fit=contain][data-axis=ends] .photo-main {
+  inset: 50% 0 auto 0;
+  height: auto;
+  max-height: 100%;
+  transform: translateY(-50%);
   mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent)
 }
 
