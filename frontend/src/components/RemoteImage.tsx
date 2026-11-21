@@ -27,7 +27,7 @@ export function ConcertPhoto({ imageUrl, fallbackSrc, alt, fallbackAlt, fetchPri
   const known = imageRatio?.url === imageUrl ? imageRatio.ratio : null
   const contain = known !== null && slotRatio !== null && croppedShare(known, slotRatio) > maxCroppedShare
   return (
-    <span ref={slot} className="artist-photo" data-fit={contain ? 'contain' : 'cover'}>
+    <span ref={slot} className="artist-photo" data-fit={contain ? 'contain' : 'cover'} data-axis={known !== null && slotRatio !== null && known < slotRatio ? 'sides' : 'ends'}>
       {contain && <img className="photo-fill" src={imageUrl} alt="" aria-hidden="true" />}
       <img className="photo-main" src={imageUrl} alt={alt} fetchPriority={fetchPriority} onLoad={event => { const { naturalWidth, naturalHeight } = event.currentTarget; if (naturalWidth > 0 && naturalHeight > 0) setImageRatio({ url: imageUrl, ratio: naturalWidth / naturalHeight }) }} onError={() => setFailedUrl(imageUrl)} />
     </span>

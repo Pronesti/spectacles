@@ -3791,6 +3791,14 @@ fieldset:has(.venue-total) { position: relative; }
   object-position: center
 }
 
+.artist-photo[data-fit=contain][data-axis=sides] .photo-main {
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent)
+}
+
+.artist-photo[data-fit=contain][data-axis=ends] .photo-main {
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent)
+}
+
 .artist-photo .photo-fill {
   object-fit: cover;
   object-position: center;
