@@ -51,12 +51,11 @@ test('calendar excludes unknown dates without inventing a day or adding a confir
   assert.doesNotMatch(html, /class="calendar-event/)
 })
 
-test('calendar days are named with a spoken date and the empty agenda nests under its heading', () => {
+test('calendar days are named with a spoken date and the calendar has no side agenda', () => {
   const html = render(CalendarView, { concerts: [], venues: [], today: '2026-11-20', onOpen: noop, onAdd: noop })
   assert.match(html, /aria-label="Add concert on Sunday, November 1, 2026"/)
   assert.doesNotMatch(html, /aria-label="(Add concert on )?2026-11-01"/)
-  assert.match(html, /<aside class="calendar-agenda" aria-label="Month at a glance">/)
-  assert.match(html, /<h4>No concerts here, yet\.<\/h4>/)
+  assert.doesNotMatch(html, /<aside/)
 })
 
 test('concert rows read as one date, one name and one View action', () => {
