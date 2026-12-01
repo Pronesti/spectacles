@@ -105,7 +105,7 @@ test('manual Event emphasizes its date and omits technical fields; Setlist remai
     assert.match(html, new RegExp(`<span[^>]*role="spinbutton"[^>]*aria-required="true"[^>]*data-type="${segment}"`))
   }
   assert.match(html, /aria-valuemin="1" aria-valuemax="9999"/)
-  assert.doesNotMatch(html, /Date precision|Event type|Local time|Timezone|More details|Concert title/)
+  assert.doesNotMatch(html, /Date precision|Event type|Local time|Timezone|More details|<label>Event title/)
    assert.doesNotMatch(html, /<form/)
   const setlist = render(WizardSetlistStep, props)
   assert.match(setlist, /Add song/); assert.match(setlist, /Add note/); assert.match(setlist, /empty setlist/); assert.doesNotMatch(setlist, /<form/)
@@ -233,11 +233,11 @@ test('fetched and existing Events show their summary and personal fields without
     else state.draft.providerEvent={key:'00000000-0000-4000-8000-000000000024',ref:{provider:'setlist_fm',resourceType:'setlist',externalId:'abc'},selection:'proof'}
     const html=render(WizardEventStep,{state,venues:[venue],catalog,musicbrainz,onChange(){},onEditingChange(){}})
     assert.match(html,/Selected performance/); assert.match(html,/Fetched Venue/)
-    assert.match(html,/Event \/ performance/); assert.match(html,/Notes/); assert.match(html,/Interested/)
-    assert.doesNotMatch(html,/aria-label="Selected Venue"|Venue details|Concert details|Add concert details|Search options|Performance period|Concert title|Date precision/)
+    assert.match(html,/aria-label="Selected Event"/); assert.match(html,/Notes/); assert.match(html,/Interested/)
+    assert.doesNotMatch(html,/aria-label="Selected Venue"|Venue details|Concert details|Add concert details|Search options|Performance period|<label>Event title|Date precision/)
   }
   const manual=render(WizardEventStep,{state:createWizard(),venues:[],catalog,musicbrainz,onChange(){},onEditingChange(){}})
-  assert.match(manual,/Search venue…/);assert.match(manual,/event-date-label/);assert.doesNotMatch(manual,/Concert title|Date precision/)
+  assert.match(manual,/Search venue…/);assert.match(manual,/event-date-label/);assert.doesNotMatch(manual,/<label>Event title|Date precision/)
   assert.doesNotMatch(manual,/Search options|Performance period|Venue details/)
 })
 
@@ -274,10 +274,10 @@ test('past concerts hide Interested and upcoming concerts show both attendance f
 test('manual Event replaces search with a selected summary and accessible edit and clear icons', () => {
  const state=createWizard();state.draft.manualEvent=true;state.draft.concert.title='My Event';state.draft.dateText='2026-11-07'
  const html=render(WizardEventStep,{state,venues:[],catalog,musicbrainz,onChange(){},onEditingChange(){}})
- assert.match(html,/aria-label="Selected Event \/ performance"/);assert.match(html,/<strong>My Event<\/strong>/)
- assert.match(html,/aria-label="Edit Event name"/);assert.match(html,/aria-label="Clear Event"/)
+ assert.match(html,/aria-label="Selected Event"/);assert.match(html,/<strong>My Event<\/strong>/)
+ assert.match(html,/aria-label="Edit Event title"/);assert.match(html,/aria-label="Clear Event"/)
  assert.match(html,/event-date-label/);assert.match(html,/value="2026-11-07"/)
- assert.doesNotMatch(html,/Search event or performance…|Concert title|Date precision|More details|Local time|Timezone/)
+ assert.doesNotMatch(html,/Search event or performance…|<label>Event title|Date precision|More details|Local time|Timezone/)
 })
 
 

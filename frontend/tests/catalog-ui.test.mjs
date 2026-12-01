@@ -39,7 +39,7 @@ test('duplicate named choices keep separate remove controls and notes have no co
 test('a pending concert save disables the editable fields and actions together', () => {
   const html = render(ConcertForm, { catalog, musicbrainz, busy: true, venues: [], onClose: noop, onSave: noop })
   assert.match(html, /<fieldset disabled=""/)
-  assert.match(html, /Concert title/)
+  assert.match(html, /Event title/)
   assert.match(html, /Save concert/)
 })
 
