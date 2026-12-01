@@ -53,7 +53,7 @@ export function ProfileView({ user, counts, busy, onSave, onCancel, providers, v
       </div><SelectField id="profile-locale" label="Preferred language" className="account-field" value={draft.locale === null ? 'default' : `locale:${draft.locale}`} onChange={value => change('locale', value === 'default' ? null : value.slice('locale:'.length))} isDisabled={busy} error={errors.locale} hint="The interface is in English for now" options={[
         { id: 'default', label: 'Application default' }, { id: 'locale:en', label: 'English' },
         ...(legacyLocale ? [{ id: `locale:${legacyLocale}`, label: `${legacyLocale} (current saved preference)` }] : []),
-      ]} /><fieldset className="profile-location"><legend>Where you usually go to concerts</legend><p className="hint">New concerts start with this location, so nearby shows are suggested first.</p>
+      ]} /><fieldset className="profile-location"><legend>Where you usually go to concerts</legend><p className="hint">New concerts start with this location, so nearby Events are suggested first.</p>
         <LocationFields idPrefix="profile" fieldClassName="account-field" value={{ countryCode: draft.countryCode, region: draft.region, city: draft.city }} isDisabled={busy} providers={providers} known={venues} onChange={place => { setDraft(current => ({ ...current, countryCode: place.countryCode, region: place.region, city: place.city })); setErrors({}); setMessage('') }} />
         {(errors.countryCode || errors.region || errors.city) && <small className="field-error">{errors.countryCode || errors.region || errors.city}</small>}
       </fieldset></div>
