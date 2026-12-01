@@ -40,8 +40,15 @@ class CatalogDraftResolver
         }
         usort($jobs, fn (PendingIdentityData $a, PendingIdentityData $b): int => strcmp($a->sortKey(), $b->sortKey()));
         $resolved = new ResolvedCatalogIds;
+        $known = $this->existingIdentities($jobs);
         foreach ($jobs as $job) {
-            $resolved->record($job, $this->identity($job->kind, $job->draft, $job->ref)->external_id);
+            if (! $job->ref instanceof ProviderRefData) {
+                $resolved->record($job, $this->identity($job->kind, $job->draft, null)->external_id);
+
+                continue;
+            }
+            $known[$job->kind.$job->ref->key()] ??= $this->identity($job->kind, $job->draft, $job->ref);
+            $resolved->record($job, $known[$job->kind.$job->ref->key()]->external_id);
         }
         $artistIds = $concert->catalog->artistIds;
         foreach ($pending->lineup as $position => $key) {
@@ -67,6 +74,50 @@ class CatalogDraftResolver
     }
 
     /**
+     * @param  list<PendingIdentityData>  $jobs
+     * @return array<string, Artist|Song|Tour>
+     */
+    private function existingIdentities(array $jobs): array
+    {
+        $groups = [];
+        foreach ($jobs as $job) {
+            if ($job->ref instanceof ProviderRefData) {
+                $groups[$job->kind][$job->ref->provider][$job->ref->resourceType][] = $job->ref->externalId;
+            }
+        }
+        $known = [];
+        foreach ($groups as $kind => $providers) {
+            [$reference, $relation, $idColumn] = $this->reference($kind);
+            foreach ($providers as $provider => $resourceTypes) {
+                foreach ($resourceTypes as $resourceType => $externalIds) {
+                    $references = $reference::query()->with($relation)->where('provider', $provider)->where('resource_type', $resourceType)->whereIn($idColumn, array_unique($externalIds))->get()->keyBy($idColumn);
+                    foreach (array_unique($externalIds) as $externalId) {
+                        $existing = $references->get($externalId);
+                        if ($existing !== null) {
+                            $known[$kind.(new ProviderRefData($provider, $resourceType, $externalId))->key()] = $this->parent($existing);
+                        }
+                    }
+                }
+            }
+        }
+
+        return $known;
+    }
+
+    /**
+     * @param  'artist'|'work'|'series'  $kind
+     * @return array{0: class-string<ArtistProviderId|SongProviderId|TourProviderId>, 1: 'artist'|'song'|'tour', 2: 'provider_resource_id'|'external_provider_id'}
+     */
+    private function reference(string $kind): array
+    {
+        return match ($kind) {
+            'artist' => [ArtistProviderId::class, 'artist', 'provider_resource_id'],
+            'work' => [SongProviderId::class, 'song', 'provider_resource_id'],
+            'series' => [TourProviderId::class, 'tour', 'external_provider_id'],
+        };
+    }
+
+    /**
      * @param  'artist'|'work'|'series'  $kind
      */
     private function identity(string $kind, PendingArtistData|PendingSongData|PendingTourData $draft, ?ProviderRefData $ref): Artist|Song|Tour
@@ -80,10 +131,6 @@ class CatalogDraftResolver
             return $model::query()->create($draft->attributes());
         }
         $tuple = $ref->tuple($kind === 'series' ? 'external_provider_id' : 'provider_resource_id');
-        $existing = $reference::query()->where($tuple)->first();
-        if ($existing !== null) {
-            return $this->parent($existing);
-        }
         $attributes = $draft->attributes();
         if ($draft instanceof PendingArtistData && $ref->provider === 'musicbrainz') {
             $attributes['image_url'] = app(ArtistImageClient::class)->find($ref->externalId);

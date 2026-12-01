@@ -11,6 +11,7 @@ use App\Models\SetlistEntry;
 use App\Models\Song;
 use App\Models\User;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
 class AttendanceWriter
@@ -76,32 +77,42 @@ class AttendanceWriter
             }
             $attendance->update(['notes' => $data->notes]);
             $member->update(['interested' => $data->interested, 'tickets_bought' => $data->ticketsBought]);
-            $existing = $attendance->entries()->with('artistLinks.artist')->get()->keyBy('external_id');
             $ids = array_map(fn (SetlistEntryDraftData $row): string => $row->id, $data->setlist);
             $attendance->entries()->whereNotIn('external_id', $ids)->delete();
             $lastPosition = $attendance->entries()->max('position');
             $offset = (is_numeric($lastPosition) ? (int) $lastPosition : 0) + count($ids) + 1;
             $attendance->entries()->increment('position', $offset);
+            $existing = $attendance->entries()->with('artistLinks.artist')->get()->keyBy('external_id');
+            $newIds = array_values(array_filter($ids, fn (string $id): bool => ! $existing->has($id)));
+            abort_if($newIds !== [] && SetlistEntry::query()->whereIn('external_id', $newIds)->exists(), 409);
+            $songIds = Song::query()->whereIn('external_id', array_filter(array_map(fn (SetlistEntryDraftData $row): mixed => $row->songCatalogId, $data->setlist), is_string(...)))->pluck('id', 'external_id');
+            $artists = Artist::query()->whereIn('external_id', array_filter(array_map(fn (SetlistEntryDraftData $row): mixed => $row->artistCatalogId, $data->setlist), is_string(...)))->get()->keyBy('external_id');
             foreach ($data->setlist as $index => $row) {
                 $entry = $existing->get($row->id);
+                $isNew = $entry === null;
                 if ($entry === null) {
-                    abort_if(SetlistEntry::query()->where('external_id', $row->id)->exists(), 409);
                     $entry = $attendance->entries()->make();
                     $entry->external_id = $row->id;
                 }
-                if ($entry->exists) {
-                    $entry->refresh();
-                }
-                $songId = is_string($row->songCatalogId) ? Song::query()->where('external_id', $row->songCatalogId)->firstOrFail()->id : null;
-                $oldPerformer = $entry->exists ? $entry->artistLinks->pluck('artist.name')->join(' · ') : '';
+                $songId = is_string($row->songCatalogId) ? ($songIds->get($row->songCatalogId) ?? throw (new ModelNotFoundException)->setModel(Song::class)) : null;
+                $currentArtistIds = $isNew ? [] : $entry->artistLinks->pluck('artist.external_id')->all();
+                $oldPerformer = $isNew ? '' : $entry->artistLinks->pluck('artist.name')->join(' · ');
                 $entry->fill(['song_id' => $songId, 'position' => $index + 1, 'type' => $row->type, 'is_tape' => $row->tape, 'display_text' => $row->title]);
                 $entry->save();
-                if ($row->type === 'note' || is_string($row->artistCatalogId) || ($row->artist ?? '') !== $oldPerformer) {
+                $performerChanged = match (true) {
+                    $row->type === 'note' => $currentArtistIds !== [],
+                    is_string($row->artistCatalogId) => $currentArtistIds !== [$row->artistCatalogId],
+                    default => ($row->artist ?? '') !== $oldPerformer,
+                };
+                if (! $performerChanged) {
+                    continue;
+                }
+                if (! $isNew) {
                     $entry->artistLinks()->delete();
-                    if ($row->type === 'song' && ($row->artist ?? '') !== '') {
-                        $artist = is_string($row->artistCatalogId) ? Artist::query()->where('external_id', $row->artistCatalogId)->firstOrFail() : Artist::query()->create(['name' => $row->artist]);
-                        $entry->artistLinks()->create(['artist_id' => $artist->id]);
-                    }
+                }
+                if ($row->type === 'song' && ($row->artist ?? '') !== '') {
+                    $artist = is_string($row->artistCatalogId) ? ($artists->get($row->artistCatalogId) ?? throw (new ModelNotFoundException)->setModel(Artist::class)) : Artist::query()->create(['name' => $row->artist]);
+                    $entry->artistLinks()->create(['artist_id' => $artist->id]);
                 }
             }
         });

@@ -6,6 +6,7 @@ use App\Models\Artist;
 use App\Models\Attendance;
 use App\Models\AttendanceMember;
 use App\Models\Event;
+use App\Models\SetlistEntryArtist;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -99,6 +100,34 @@ class CollectionEndpointsTest extends TestCase
 
         expect(array_keys($song))->toBe(['id', 'type', 'title', 'artist', 'tape', 'artistCatalogId'])
             ->and(array_keys($note))->toBe(['id', 'type', 'title', 'artist', 'tape']);
+    }
+
+    public function test_resaving_a_setlist_keeps_its_performers_without_new_artists_or_link_churn(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $saved = $this->arrayAt($this->postJson('/api/v1/attendances', $this->draft())->assertOk()->json('data.concerts.0'));
+        $links = SetlistEntryArtist::query()->orderBy('id')->pluck('id')->all();
+        $artists = Artist::query()->count();
+
+        $this->patchJson('/api/v1/attendances/'.$this->stringAt($saved, 'id'), ['concert' => $saved])->assertOk()
+            ->assertJsonPath('data.concerts.0.setlist', $saved['setlist']);
+
+        expect(SetlistEntryArtist::query()->orderBy('id')->pluck('id')->all())->toBe($links)
+            ->and(Artist::query()->count())->toBe($artists);
+    }
+
+    public function test_new_setlist_entry_with_a_catalog_performer_links_that_artist(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $saved = $this->arrayAt($this->postJson('/api/v1/attendances', $this->draft())->assertOk()->json('data.concerts.0'));
+        $performer = $this->stringAt($saved, 'catalog.artistIds.0');
+        $artists = Artist::query()->count();
+        $saved['setlist'] = [...$this->arrayAt($saved, 'setlist'), ['id' => (string) Str::uuid(), 'type' => 'song', 'title' => 'Otra', 'artist' => 'Björk, guest', 'tape' => false, 'artistCatalogId' => $performer]];
+
+        $this->patchJson('/api/v1/attendances/'.$this->stringAt($saved, 'id'), ['concert' => $saved])->assertOk()
+            ->assertJsonPath('data.concerts.0.setlist.2.artistCatalogId', $performer);
+
+        expect(Artist::query()->count())->toBe($artists);
     }
 
     public function test_setlist_reorder_and_delete_are_atomic_and_undo_can_restore_public_entry_ids(): void
