@@ -19,6 +19,7 @@ export type RecoveryFields = {
   venueEditor: { name: string; city: string; address: string; aliasesText: string; lat: string; lng: string; selection: string | null; ref?: ProviderRef; metadata?: VenueValues; linkedRefs?: ProviderRef[]; url?: string; venueUrl?: string; venueSources?: import('./catalogProviders.ts').VenueSource[] } | null;
   eventPreviewId: string | null;
 }
+export const artistScopedTourFields: Pick<RecoveryFields, 'tourEditor' | 'tourDecision' | 'tourQuery' | 'tourProviderQuery'> = { tourEditor: null, tourDecision: null, tourQuery: '', tourProviderQuery: '' }
 export type RecoverySnapshot = { version: 2; owner: string; state: WizardState; fields: Partial<RecoveryFields> }
 export type DraftStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 export const recoveryKey = (owner: string) => `spectacles.concert-creation.v1:${owner}`
@@ -51,6 +52,7 @@ export function openRecovery(owner: string, initialDate?: string, storage = brow
     get snapshot() { return current }, get notice() { return notice }, get restored() { return restored },
     changeState(value: WizardState) { if (!closed) { current = { ...current, state: value }; persist() } },
     changeField<K extends keyof RecoveryFields>(name: K, value: RecoveryFields[K]) { if (!closed) { current = { ...current, fields: { ...current.fields, [name]: value } }; persist() } },
+    changeFields(fields: Partial<RecoveryFields>) { if (!closed) { current = { ...current, fields: { ...current.fields, ...fields } }; persist() } },
     clear() {
       try { if (!storage) throw new Error('Storage unavailable'); storage.removeItem(key); closed = true; return true } catch { notice = 'The saved draft could not be removed from this device. Discard it before starting another concert.'; return false }
     },

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { openRecovery, decodeRecovery, recoveryKey } from '../src/concertRecovery.ts'
+import { openRecovery, decodeRecovery, recoveryKey, artistScopedTourFields } from '../src/concertRecovery.ts'
 import {applyPerformance,performanceSummary} from '../src/providerDraft.ts'
 import {performance,venue} from './provider-fixtures.mjs'
 const A = '00000000-0000-4000-8000-000000000001', B = '00000000-0000-4000-8000-000000000002'
@@ -171,4 +171,12 @@ test('a wizard seeded with a home place and an earliest date survives a reload',
  assert.equal(restored.restored,true);assert.deepEqual(restored.snapshot.state.draft.place,place);assert.equal(restored.snapshot.state.draft.firstDate,'1964-08-23')
  const bad=JSON.parse(storage.getItem(recoveryKey(A)));bad.state.draft.place.countryCode='ARG'
  assert.equal(decodeRecovery(JSON.stringify(bad),A),null)
+})
+test('resetting artist-scoped Tour fields drops an unconfirmed Tour editor and its searches but keeps other fields',()=>{
+ const storage=store(),recovery=openRecovery(A,undefined,storage)
+ recovery.changeField('tourEditor',{input:{name:'European Tour 2025',selection:null},context:'Tour name from setlist.fm · confirm manually'})
+ recovery.changeField('tourQuery','European');recovery.changeField('tourProviderQuery','Radiohead');recovery.changeField('eventQuery','River')
+ recovery.changeFields(artistScopedTourFields)
+ const fields=openRecovery(A,undefined,storage).snapshot.fields
+ assert.equal(fields.tourEditor,null);assert.equal(fields.tourDecision,null);assert.equal(fields.tourQuery,'');assert.equal(fields.tourProviderQuery,'');assert.equal(fields.eventQuery,'River')
 })

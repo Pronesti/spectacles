@@ -10,3 +10,10 @@ export function creationStepError(state: WizardState, step: WizardStep, attended
   }
   return null
 }
+export function stepErrorAfterChange(error: string, before: WizardState, after: WizardState, attendedEventIds: ReadonlySet<string> = new Set()): string {
+  if (!error || error !== creationStepError(before, before.step, attendedEventIds)) return error
+  return creationStepError(after, after.step, attendedEventIds) ?? ''
+}
+export function visibleStepError(error: string, state: WizardState, hasConfirmableSelection: boolean, attendedEventIds: ReadonlySet<string> = new Set()): string {
+  return hasConfirmableSelection && error === creationStepError(state, state.step, attendedEventIds) ? '' : error
+}

@@ -35,13 +35,13 @@ test('wizard starts with four named steps, one form, Continue and no early Save'
   assert.doesNotMatch(footer.match(/<button[^>]*>Discard</)[0], /disabled/)
 })
 test('creation results are named by their label and described by their detail', () => {
-  const items = [{ key: 'local:artists:a1', label: 'Don Omar', detail: 'Puerto Rican reggaeton', source: 'Your catalog' }, { key: 'create', label: '+ Create manually: Don Omar', detail: '', source: '' }]
+  const items = [{ key: 'local:artists:a1', label: 'Don Omar', detail: 'Puerto Rican reggaeton', source: 'Catalog' }, { key: 'create', label: '+ Create manually: Don Omar', detail: '', source: '' }]
   const html = render(CreationResults, { items, loading: false })
   const [result] = html.match(/<div[^>]*role="option"[^>]*>/g)
   const idOf = attribute => result.match(new RegExp(`${attribute}="([^"]+)"`))?.[1]
   assert.match(html, new RegExp(`<strong[^>]*id="${idOf('aria-labelledby')}"[^>]*>Don Omar</strong>`))
   assert.match(html, new RegExp(`<small[^>]*id="${idOf('aria-describedby')}"[^>]*>Puerto Rican reggaeton</small>`))
-  assert.match(html, /class="creation-source">Your catalog</)
+  assert.match(html, /class="creation-source">Catalog</)
 })
 test('combined autocomplete and explicit entity fields expose accessible non-submit actions', () => {
   const html = render(EntityAutocomplete, { kind: 'artists', label: 'Find Artist', catalog, musicbrainz, onPick: () => {} })

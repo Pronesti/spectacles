@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {searchCreation,describeCreationMatch,mergeCreationMatches,suggestEvents,eventSuggestionView,describeSetlist,filterBrowsedMatches} from '../src/creationSearch.ts'
-import {creationStepError} from '../src/creationPolicy.ts'
+import {creationStepError,stepErrorAfterChange,visibleStepError} from '../src/creationPolicy.ts'
 import {createWizard} from '../src/concertWizard.ts'
 import {performance,venue} from './provider-fixtures.mjs'
 const signal=()=>new AbortController().signal
@@ -156,4 +156,17 @@ test('event suggestions narrow by the chosen place and drop saved events elsewhe
  const items=await suggestEvents(options,{date:'2024-02-20',artistName:'Artist',place:{countryCode:'AR',region:null,city:'Buenos Aires',cityId:'3435910',stateCode:'C'}},signal(),'2026-11-20')
  assert.deepEqual(calls[1],['performances',{period:'past',date:'2024-02-20',artistName:'Artist',countryCode:'AR',stateCode:'C',cityId:'3435910'}])
  assert.deepEqual(items.filter(x=>x.type==='local').map(x=>x.row.id),['here'])
+})
+test('a shown step error clears once the step becomes valid and other errors stay',()=>{
+ const empty=createWizard(),chosen={...empty,draft:{...empty.draft,artists:[{name:'A',catalogId:null}]}},stepError=creationStepError(empty,'artist')
+ assert.equal(stepErrorAfterChange(stepError,empty,chosen),'')
+ assert.equal(stepErrorAfterChange(stepError,empty,empty),stepError)
+ assert.equal(stepErrorAfterChange('The database save was not confirmed.',empty,chosen),'The database save was not confirmed.')
+ assert.equal(stepErrorAfterChange('',empty,chosen),'')
+})
+test('a step error is hidden while a pending selection can confirm the step, and other errors stay visible',()=>{
+ const empty=createWizard(),stepError=creationStepError(empty,'artist')
+ assert.equal(visibleStepError(stepError,empty,true),'')
+ assert.equal(visibleStepError(stepError,empty,false),stepError)
+ assert.equal(visibleStepError('The database save was not confirmed.',empty,true),'The database save was not confirmed.')
 })
