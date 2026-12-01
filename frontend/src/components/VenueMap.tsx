@@ -18,7 +18,7 @@ export function VenueMap({ workspace, today, selectedId = '', onSelect, onViewCo
   const unlocated = visits.length - located.length
 
   return <>
-    <p className="venue-total"><strong>{visits.length}</strong><span>venues visited</span></p>
+    <p className="venue-total"><strong>{visits.length}</strong><span>{visits.length === 1 ? 'venue visited' : 'venues visited'}</span></p>
     {unlocated > 0 && <div className="map-toolbar"><p>{unlocated} {unlocated === 1 ? 'venue needs' : 'venues need'} a saved location</p></div>}
     <div className="venue-layout">
       <section className="map-frame venue-google-frame" aria-label="Visited venue map">

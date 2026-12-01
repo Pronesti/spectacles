@@ -45,6 +45,11 @@ export function finishConcertDraft(draft: ConcertDraft): { concert: Concert; ven
   return { concert: { ...draft.concert, title, artists, venueId: venue?.id ?? draft.concert.venueId, date, timezone, notes: draft.concert.notes.trim(), catalog: { ...(draft.eventId ? { eventId: draft.eventId } : {}), artistIds: draft.artists.map(a => a.catalogId), tours: draft.tours.map(t => ({ name: t.name, catalogId: t.catalogId })) } }, venue }
 }
 
+export function newSetlistEntry(concert: Concert, type: SetlistEntry['type']): SetlistEntry {
+  if (type === 'note') return { id: crypto.randomUUID(), type, title: '', artist: '', tape: false }
+  const artistCatalogId = concert.catalog?.artistIds[0] ?? undefined
+  return { id: crypto.randomUUID(), type, title: '', artist: concert.artists[0] ?? '', tape: false, ...(artistCatalogId ? { artistCatalogId } : {}) }
+}
 export function changeSetlistEntry(entry: SetlistEntry, patch: Partial<SetlistEntry>): SetlistEntry {
   const next = { ...entry, ...patch }
   if (patch.title !== undefined && patch.title !== entry.title && patch.songCatalogId === undefined) delete next.songCatalogId

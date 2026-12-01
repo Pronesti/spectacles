@@ -8,6 +8,7 @@ import stagePhoto from '../assets/concert-stage.png'
 import { Icon } from './Icon'
 import { ConcertPhoto } from './RemoteImage'
 import { SetlistEditor } from './SetlistEditor'
+import { newSetlistEntry } from '../concertDraft'
 import type { CatalogAccess } from './CatalogPicker'
 
 export function SetlistsView({ concerts, venues, artists, selectedId, onSelect, onUpdate, catalog }: { concerts: Concert[]; venues: Venue[]; artists?: CollectionArtist[]; selectedId: string; catalog: CatalogAccess; onSelect: (id: string) => void; onUpdate: (concert: Concert, message: string, undoable?: boolean) => Promise<boolean> }) {
@@ -17,7 +18,7 @@ export function SetlistsView({ concerts, venues, artists, selectedId, onSelect, 
   if (!concert) return <div className="empty-state"><Icon name="list" size={36} /><h2>Your first setlist starts with a concert.</h2><p>Add a concert, then come back to capture the songs.</p></div>
   const venue = venues.find(v => v.id === concert.venueId)
   const songs = concert.setlist.filter(e => e.type === 'song').length
-  const add = (type: 'song' | 'note') => setEditing({ id: crypto.randomUUID(), type, title: '', artist: type === 'song' ? concert.artists[0] ?? '' : '', tape: false })
+  const add = (type: 'song' | 'note') => setEditing(newSetlistEntry(concert, type))
   let songNumber = 0
   const editor = editing && <SetlistEditor key={`${concert.id}:${editing.id}`} entry={editing} catalog={catalog} onCancel={() => setEditing(null)} onSave={async entry => {
     const saved = await onUpdate({ ...concert, setlist: concert.setlist.some(current => current.id === entry.id) ? concert.setlist.map(current => current.id === entry.id ? entry : current) : [...concert.setlist, entry] }, 'Setlist saved to your account.')

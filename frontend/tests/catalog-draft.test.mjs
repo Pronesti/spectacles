@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createDemoWorkspace, decodeWorkspace } from '../src/domain.ts'
-import { createConcertDraft, adoptCatalogEvent, adoptCatalogVenue, finishConcertDraft, changeSetlistEntry } from '../src/concertDraft.ts'
+import { createConcertDraft, adoptCatalogEvent, adoptCatalogVenue, finishConcertDraft, changeSetlistEntry, newSetlistEntry } from '../src/concertDraft.ts'
 import { decodeCatalogEvent } from '../src/catalog.ts'
 import { catalogFixture, id } from './catalog-fixtures.mjs'
 import { pendingTourCatalog } from '../src/concertWizard.ts'
@@ -89,4 +89,13 @@ test('Edit form tour drafts save as pending catalog tours without leaking draft 
   assert.deepEqual(pendingTourCatalog(draft.tours, undefined), { artists: {}, songs: {}, lineup: {}, entries: {}, tours: { [id(90)]: { name: 'Eras Tour', selection: 'proof' } }, tourChoices: { '1': id(90) } })
   assert.equal(pendingTourCatalog([catalogTour], undefined), undefined)
   assert.throws(() => pendingTourCatalog([draftTour], id(92)), /Choose one Tour identity/)
+})
+test('a new setlist song defaults to the concert headliner with its catalog identity, and a note has no performer', () => {
+  const concert = { artists: ['AC/DC'], catalog: { artistIds: [id(1)], tours: [] } }
+  const song = newSetlistEntry(concert, 'song')
+  assert.equal(song.artist, 'AC/DC'); assert.equal(song.artistCatalogId, id(1))
+  assert.equal(changeSetlistEntry(song, { artist: 'Someone else' }).artistCatalogId, undefined)
+  assert.equal(newSetlistEntry({ artists: ['Manual'], catalog: { artistIds: [null], tours: [] } }, 'song').artistCatalogId, undefined)
+  const note = newSetlistEntry(concert, 'note')
+  assert.equal(note.artist, ''); assert.equal(note.artistCatalogId, undefined)
 })

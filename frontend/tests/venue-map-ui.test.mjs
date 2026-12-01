@@ -17,6 +17,11 @@ test('directory includes visited venues across cities, counts repeat visits, and
   const html = renderToStaticMarkup(createElement(VenueMap, { today: '2026-11-03', onViewConcerts() {}, workspace: { venues: [venue('London Hall', 'London', 51.5, -.1), venue('Buenos Aires Hall', 'Buenos Aires', null, null), venue('Future Hall', 'Paris', 48, 2)], concerts: [show('a', 'London Hall'), show('b', 'London Hall'), show('c', 'Buenos Aires Hall'), show('d', 'Future Hall', 4)] } }))
   for (const content of ['London Hall', 'Buenos Aires Hall', '2 visits', '1 visit', 'Location unavailable', 'Visited venues']) assert.ok(html.includes(content), content)
   assert.ok(!html.includes('Future Hall'))
+  assert.ok(html.includes('venues visited'))
   assert.ok(!html.includes('illustrat'))
   assert.ok(!html.includes('City</span><select'))
+})
+test('one visited venue is counted in the singular', () => {
+  const html = renderToStaticMarkup(createElement(VenueMap, { today: '2026-11-03', onViewConcerts() {}, workspace: { venues: [{ id: 'Hall', name: 'Hall', city: 'Paris', lat: null, lng: null, neighborhood: '' }], concerts: [{ id: 'a', venueId: 'Hall', date: { year: 2026, month: 11, day: 2 } }] } }))
+  assert.ok(html.includes('venue visited')); assert.ok(!html.includes('venues visited'))
 })
